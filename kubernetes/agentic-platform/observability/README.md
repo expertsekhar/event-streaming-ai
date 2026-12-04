@@ -43,3 +43,8 @@ The starter alert rules use illustrative thresholds. Calibrate them against meas
 - This starter instruments the Python integrated runtime; Kafka brokers, PostgreSQL, Kubernetes, model endpoints, and MCP subprocesses need their own exporters/instrumentation.
 - Consumer lag is not directly measured by this Python app. Deploy a Kafka exporter or managed-service metrics integration.
 - No production SLOs or alert thresholds are prescribed by this sample.
+
+
+## Phase 23 — Control Tower dashboard
+
+A consolidated [Grafana Control Tower dashboard](control-tower-dashboard.json) reuses the Phase 17 bounded application metrics for event throughput, workflow latency, publish outcomes, DLQ activity, action requests and approval-request emission. It does not magically add telemetry for Kafka consumer lag, durable PostgreSQL approval age, data lineage, model evaluation or cloud invoices; configure separate exporters and read-only data adapters for those domains. The browser-based [Enterprise AI Control Tower](../../../../control-tower/README.md) includes synthetic fixtures and is clearly labelled DEMO until real adapters are implemented.
