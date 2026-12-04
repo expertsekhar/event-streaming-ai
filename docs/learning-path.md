@@ -69,3 +69,7 @@ Complete [PostgreSQL + Debezium CDC](../debezium-cdc/README.md). Start PostgreSQ
 ## Apache Flink milestone
 
 Complete [Apache Flink event-time order intelligence](../flink/orders/README.md). Consume Kafka order events, assign event timestamps and watermarks, calculate customer-level tumbling-window metrics, route high-value events to an alert topic, and inspect checkpointing and delivery guarantees.
+
+## Spark Structured Streaming milestone
+
+Complete [Spark Structured Streaming order analytics](../spark-streaming/orders/README.md). Read Kafka events, parse the event contract, apply event-time watermarks, calculate customer-level window aggregates, and publish the results to Kafka. Compare checkpoint recovery and late-event handling with the Flink implementation.
