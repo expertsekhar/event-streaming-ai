@@ -1,0 +1,33 @@
+version: 1
+policies:
+  - id: raw-event-restricted-30d
+    asset_pattern: "raw.*"
+    classification_max: RESTRICTED
+    retention_days: 30
+    action: review_then_delete_or_archive
+    owner_approval_required: true
+  - id: curated-operational-365d
+    asset_pattern: "silver.*"
+    classification_max: CONFIDENTIAL
+    retention_days: 365
+    action: delete_or_anonymise_subject_to_legal_hold
+    owner_approval_required: true
+  - id: aggregate-analytics-1095d
+    asset_pattern: "gold.*"
+    classification_max: INTERNAL
+    retention_days: 1095
+    action: retain_aggregates_if_reidentification_risk_is_assessed
+    owner_approval_required: true
+  - id: audit-records-approved-schedule
+    asset_pattern: "audit.*"
+    classification_max: RESTRICTED
+    retention_days: null
+    action: apply_approved_legal_and_regulatory_schedule
+    owner_approval_required: true
+controls:
+  - record_policy_version_and_execution_evidence
+  - check_legal_hold_before_delete
+  - propagate deletion to replicas, caches, search indexes and downstream copies
+  - retain minimal proof of completion without retaining erased personal data
+  - use approved backup expiry and restore-time reapplication procedures
+  - never infer a universal retention period from this example
