@@ -506,3 +506,8 @@ The [Phase 16 runtime guide](postgres/phase-16-README.md) connects Kafka event i
 ## 18. Phase 17 — Observability and reliability engineering
 
 Install `observability-requirements.txt` and see the [observability guide](../../../kubernetes/agentic-platform/observability/README.md). The integrated runtime exports bounded Prometheus counters/histograms and optional OpenTelemetry traces. Prometheus scrape configuration, alert rules, and a Grafana dashboard are provided. Run the [failure-injection exercises](observability/FAILURE-INJECTION.md) only on isolated lab topics. Kafka consumer lag still requires a broker/client exporter or managed-service metrics. No production SLO thresholds are implied by the sample alerts.
+
+
+## 19. Phase 18 — Performance engineering and high availability
+
+Run the [Kafka load-test lab](performance/README.md) against an isolated test topic. Record producer acknowledgement throughput and latency together with broker, consumer-lag, PostgreSQL, and workflow metrics. Use the [capacity planning worksheet](performance/CAPACITY-PLANNING.md), [PostgreSQL pooler guidance](postgres/POOLING.md), and [recovery runbook](performance/RECOVERY-RUNBOOK.md). The optional Kubernetes [lag-aware HPA](../../../kubernetes/agentic-platform/hpa-performance-example.yaml) requires a configured external metrics adapter. The integrated consumer currently processes one record at a time and flushes each output synchronously; this is intentionally conservative and not a high-throughput implementation.
