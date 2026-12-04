@@ -138,3 +138,8 @@ Complete the [observability guide](../kubernetes/agentic-platform/observability/
 ## Phase 18 — Performance, scalability and high availability
 
 Complete the [performance engineering lab](../capstone-projects/enterprise-intelligence-operations-center/performance/README.md). Run the producer benchmark only against an isolated Kafka topic, measure p50/p95/p99 and acknowledged throughput, then capture consumer lag, PostgreSQL pool wait, checkpoint latency and model/MCP latency. Review [capacity planning](../capstone-projects/enterprise-intelligence-operations-center/performance/CAPACITY-PLANNING.md), [PostgreSQL pooling](../capstone-projects/enterprise-intelligence-operations-center/postgres/POOLING.md), and the [recovery runbook](../capstone-projects/enterprise-intelligence-operations-center/performance/RECOVERY-RUNBOOK.md). The optional [lag-aware HPA example](../kubernetes/agentic-platform/hpa-performance-example.yaml) requires an external metrics adapter and a correctly mapped Kafka consumer-group lag metric. The existing runtime's per-record synchronous publish remains a known throughput bottleneck; do not infer production capacity from the producer-only benchmark.
+
+
+## Phase 19 — Advanced reliability and enterprise resilience
+
+Study the [resilience lab](../capstone-projects/enterprise-intelligence-operations-center/resilience/README.md), run the resilience unit tests, then rehearse bounded retry, circuit breaker, bulkhead, rate limiting and controlled DLQ redrive. Use the chaos exercise matrix to test model/MCP timeouts, PostgreSQL outage, Kafka interruption, slow consumers and duplicate replay. Record evidence and recovery time; do not treat pod restart as proof of resilience.
