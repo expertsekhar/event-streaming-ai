@@ -1,0 +1,35 @@
+groups:
+  - name: agentic-platform
+    rules:
+      - alert: AgenticProcessingErrors
+        expr: increase(agentic_processing_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Agentic workflow processing errors detected
+          description: Inspect the workflow stage, correlated trace, and DLQ volume.
+      - alert: AgenticDeadLetterGrowth
+        expr: increase(agentic_dead_letter_total[10m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Dead-letter volume is increasing
+          description: Inspect schema failures, dependency outages, and replay safety.
+      - alert: AgenticWorkflowP95High
+        expr: histogram_quantile(0.95, sum by (le, workflow) (rate(agentic_workflow_duration_seconds_bucket[10m]))) > 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Agentic workflow p95 latency exceeds 15 seconds
+          description: Check policy retrieval, MCP calls, PostgreSQL checkpointing, and Kafka publish latency.
+      - alert: AgenticApprovalBacklog
+        expr: agentic_approval_waiting > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Approval waiting gauge exceeds threshold
+          description: This process-local gauge is a demonstration signal; use a durable cross-instance backlog metric in production.
