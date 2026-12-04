@@ -123,3 +123,8 @@ Complete the [PostgreSQL persistence lab](../capstone-projects/enterprise-intell
 ## Phase 15 — Reliable PostgreSQL-to-Kafka outbox relay
 
 Complete the [outbox relay lab](../capstone-projects/enterprise-intelligence-operations-center/postgres/relay-README.md). Apply migration 002, start one or more relay workers, inspect leased claims, simulate a broker failure, and review retry/dead-letter state. Use the PostgreSQL inbox helper to deduplicate consumer events in the same transaction as their business update. The relay is at-least-once across PostgreSQL and Kafka; broker acknowledgement followed by a relay crash can still cause a duplicate. Integration tests are opt-in and have not been run in the repository environment.
+
+
+## Phase 16 — End-to-end agentic runtime
+
+Complete the [integrated PostgreSQL-backed agentic runtime](../capstone-projects/enterprise-intelligence-operations-center/postgres/phase-16-README.md). Run separate Kafka consumers for intelligence events and approval decisions, both using the same PostgreSQL LangGraph checkpointer. Use the PostgreSQL approval CLI to record decisions and the outbox relay to publish them. Review the resumed case before explicitly invoking the simulated action gateway. The action is never automatically executed merely because an approval event arrives. The full PostgreSQL/Kafka/MCP/LangGraph stack has not yet been runtime-validated in the repository environment.
