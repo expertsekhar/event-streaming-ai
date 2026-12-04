@@ -163,3 +163,8 @@ Complete [ai-governance/README.md](../ai-governance/README.md). Review the model
 ## Stage 9 — Enterprise AI Control Tower
 
 Run the [Control Tower reference UI](../control-tower/README.md) and inspect the data contract and sample fixture. Trace each dashboard domain back to its source of truth: Prometheus for application metrics, Kafka exporters for consumer lag, PostgreSQL for durable approval/outbox state, the governed catalogue for data lineage, the AI registry/evaluation service for model lifecycle, and provider invoices for reconciled FinOps. Keep the fixture labelled synthetic; implement authenticated read-only adapters and source freshness before using operational data. Import the [Grafana control-tower dashboard](../kubernetes/agentic-platform/observability/control-tower-dashboard.json) only after configuring the Prometheus data source.
+
+
+## Phase 24 — Zero-trust security and AI agent hardening
+
+Review [the Phase 24 security runbook](../security/phase-24-validation.md), run the [agent tool gateway policy tests](../security/agent-tool-gateway/README.md), and inspect the restricted [Kubernetes workload](../kubernetes/agentic-platform/secure-workload-template.yaml) and [network policy](../kubernetes/agentic-platform/agent-tool-gateway-network-policy.yaml). Then validate Kafka ACLs and PostgreSQL effective grants in an isolated environment. The policy module expects claims from verified identity middleware; it is not an OIDC verifier, MCP server, or production authorization service. Complete the runbook's negative tests and retain evidence before deployment.
