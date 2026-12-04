@@ -1,0 +1,28 @@
+# Apache Kafka KRaft broker security template.
+# Adapt listener names, certificate paths, principals and super.users to the cluster.
+# Do not enable a listener until certificates and ACLs have been provisioned.
+listeners=INTERNAL://:29092,CONTROLLER://:9093,CLIENT://:9094
+advertised.listeners=INTERNAL://kafka.internal:29092,CLIENT://kafka.example.internal:9094
+listener.security.protocol.map=INTERNAL:SSL,CONTROLLER:SSL,CLIENT:SASL_SSL
+inter.broker.listener.name=INTERNAL
+controller.listener.names=CONTROLLER
+
+# TLS for broker-to-broker, controller and client connections.
+ssl.keystore.location=/run/secrets/kafka/broker.keystore.p12
+ssl.keystore.type=PKCS12
+ssl.keystore.password=${KAFKA_KEYSTORE_PASSWORD}
+ssl.key.password=${KAFKA_KEY_PASSWORD}
+ssl.truststore.location=/run/secrets/kafka/broker.truststore.p12
+ssl.truststore.type=PKCS12
+ssl.truststore.password=${KAFKA_TRUSTSTORE_PASSWORD}
+ssl.client.auth=required
+
+# Client authentication on SASL_SSL. Provision SCRAM credentials out of band.
+sasl.enabled.mechanisms=SCRAM-SHA-512
+sasl.mechanism.inter.broker.protocol=PLAIN
+# For a SCRAM inter-broker identity, configure a supported JAAS login module
+# and use the same SCRAM mechanism; do not copy this template unchanged.
+authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer
+allow.everyone.if.no.acl.found=false
+super.users=User:cluster-admin
+# Keep cluster-admin credentials/certificates restricted and audited.
