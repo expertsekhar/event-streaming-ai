@@ -9,13 +9,14 @@ import org.apache.flink.api.common.serialization.SimpleStringSchema;
 import org.apache.flink.api.common.state.CheckpointConfig;
 import org.apache.flink.connector.kafka.sink.KafkaRecordSerializationSchema;
 import org.apache.flink.connector.kafka.sink.KafkaSink;
-import org.apache.flink.connector.kafka.sink.KafkaSink;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.ProcessFunction;
+import org.apache.flink.streaming.api.functions.windowing.ProcessWindowFunction;
+import org.apache.flink.streaming.api.windowing.windows.TimeWindow;
 import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindows;
 import org.apache.flink.streaming.api.windowing.time.Time;
 import org.apache.flink.util.Collector;
@@ -100,11 +101,19 @@ public class OrderIntelligenceJob {
         DataStream<String> metrics = validOrders
             .keyBy(order -> order.customerId)
             .window(TumblingEventTimeWindows.of(Time.minutes(1)))
-            .aggregate(new OrderAggregate())
-            .map(MAPPER::writeValueAsString);
+            .aggregate(new OrderAggregate(), new ProcessWindowFunction<Accumulator, String, String, TimeWindow>() {
+                @Override
+                public void process(String customerId, Context context, Iterable<Accumulator> aggregates,
+                                    Collector<String> out) throws Exception {
+                    Accumulator result = aggregates.iterator().next();
+                    result.windowStart = context.window().getStart();
+                    result.windowEnd = context.window().getEnd();
+                    out.collect(MAPPER.writeValueAsString(result));
+                }
+            });
 
-        KafkaSink<String> metricsSink = sink(brokers, metricsTopic, "flink-metrics-");
-        KafkaSink<String> alertsSink = sink(brokers, alertsTopic, "flink-alerts-");
+        KafkaSink<String> metricsSink = sink(brokers, metricsTopic);
+        KafkaSink<String> alertsSink = sink(brokers, alertsTopic);
 
         metrics.sinkTo(metricsSink).name("customer-metrics-kafka-sink");
         validOrders.getSideOutput(ALERTS).sinkTo(alertsSink).name("high-value-alerts-kafka-sink");
@@ -112,7 +121,7 @@ public class OrderIntelligenceJob {
         env.execute("Event Streaming AI - Flink Order Intelligence");
     }
 
-    private static KafkaSink<String> sink(String brokers, String topic, String transactionalPrefix) {
+    private static KafkaSink<String> sink(String brokers, String topic) {
         return KafkaSink.<String>builder()
             .setBootstrapServers(brokers)
             .setRecordSerializer(KafkaRecordSerializationSchema.builder()
