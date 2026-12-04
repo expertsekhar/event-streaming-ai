@@ -8,8 +8,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Queue a follow-up validation instead of cancelling an in-progress CI run.
-  cancel-in-progress: false
+  # Retain multiple pending validations instead of replacing the previous one.
+  queue: max
 jobs:
   python-quality:
     runs-on: ubuntu-latest
