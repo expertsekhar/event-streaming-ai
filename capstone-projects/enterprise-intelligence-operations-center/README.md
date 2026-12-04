@@ -457,3 +457,10 @@ pytest -q test_action_gateway.py
 ```
 
 The demo identity map is not authentication. Production requires verified signed identity claims or workload identity, server-side authorization, topic ACLs, a managed transactional database, monitoring, and domain-specific compensation/reconciliation. The local SQLite implementation is a learning reference, not a production-ready gateway.
+
+
+## 14. Phase 13 — Production architecture and deployment
+
+The production deployment blueprint is in [kubernetes/agentic-platform](../../../kubernetes/agentic-platform/README.md), with the logical design in [production-agentic-platform.md](../../../docs/architecture/production-agentic-platform.md). It describes separate trust boundaries for event ingestion, stream processing, agent orchestration, authorized retrieval, human approval, and action execution. The Kubernetes examples include restricted namespace labels, non-root execution, read-only root filesystem, default-deny network policy, resource requests/limits, probes, a disruption budget, and CPU-based HPA.
+
+The manifests are templates, not a complete deployment. Replace the placeholder image digest, provide externally managed secrets, add narrowly scoped egress rules, and integrate cluster workload identity. PostgreSQL and Kafka are external managed dependencies in this reference design. The local SQLite examples have not been migrated by this phase. Review the [production validation checklist](production-validation-checklist.md) and attach test evidence for every release gate.
