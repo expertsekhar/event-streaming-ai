@@ -526,3 +526,8 @@ The repository-level [security guide](../../../security/README.md) provides Kafk
 ## Phase 21 — Data governance and privacy
 
 See [governance/README.md](../../../governance/README.md) for classification, event contract, lineage, retention, privacy helpers and rights workflow. Migration [003_governance_privacy.sql](postgres/migrations/003_governance_privacy.sql) adds governed-asset metadata and privacy request/task/audit tables. It records workflow state; it does not automatically discover or erase personal data in connected systems. Apply only after migration review and least-privilege grants.
+
+
+## Phase 22 — Enterprise AI governance and ModelOps
+
+See [ai-governance/README.md](../../../ai-governance/README.md) for the model/agent registry, prompt asset, risk policy, model card, evaluation dataset, deterministic release gate and telemetry helpers. The module adds governance controls around AI asset changes; it does not deploy a model registry, external LLM, monitoring backend or production release service.
