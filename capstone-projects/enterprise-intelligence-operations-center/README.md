@@ -516,3 +516,8 @@ Run the [Kafka load-test lab](performance/README.md) against an isolated test to
 ## 20. Phase 19 — Advanced reliability and enterprise resilience
 
 See [resilience lab](resilience/README.md) for retry/circuit breaker/bulkhead/rate limiter examples, explicit DLQ redrive, and a controlled chaos exercise matrix. Run `pytest -q test_resilience.py` from this directory. Redrive is dry-run by default; replay only after manual review and prefer a dedicated replay topic. These patterns are educational examples, not production-certified controls.
+
+
+## 21. Phase 20 — Enterprise security and AI governance
+
+The repository-level [security guide](../../../security/README.md) provides Kafka TLS/SASL/ACL templates, PostgreSQL service-role examples, MCP/agent trust-boundary guidance, data-protection controls and a security validation checklist. Review the SQL grants against the exact runtime and LangGraph checkpointer schema; they are a starting subset, not a drop-in migration. Keep the demo MCP server read-only and synthetic. Model output and event content must never establish identity or authorization.
