@@ -82,6 +82,7 @@ cd event-streaming-ai
 - [Production architecture](docs/architecture/production-agentic-platform.md) and [validation checklist](capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md).
 - [Phase 14 PostgreSQL persistence](capstone-projects/enterprise-intelligence-operations-center/postgres/README.md) — PostgreSQL approval/action persistence, idempotency, audit/outbox schema, and LangGraph PostgresSaver integration helper.
 - [Phase 15 PostgreSQL-to-Kafka outbox relay](capstone-projects/enterprise-intelligence-operations-center/postgres/relay-README.md) — leased multi-worker relay, bounded retry, dead-letter archival, and consumer inbox deduplication.
+- [Phase 16 integrated agentic runtime](capstone-projects/enterprise-intelligence-operations-center/postgres/phase-16-README.md) — PostgreSQL-backed LangGraph event/approval consumers, approval CLI, explicit action boundary, and unified architecture.
 - [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
 
 
