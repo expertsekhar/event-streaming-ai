@@ -133,3 +133,8 @@ See [security/README.md](security/README.md) for Kafka TLS/SASL and ACL template
 ## Phase 21 — Enterprise data governance and privacy engineering
 
 See [governance/README.md](governance/README.md) for the classification taxonomy, governed event contract, OpenLineage example, retention policy template, privacy engineering helpers, and privacy-rights workflow. The companion PostgreSQL migration adds governed asset metadata, privacy request/task tracking, and append-only governance audit metadata. These are engineering examples, not legal advice or a complete DPDP compliance implementation.
+
+
+## Phase 22 — Enterprise AI governance and ModelOps
+
+See [ai-governance/README.md](ai-governance/README.md) for model/agent inventory, prompt versioning, risk tiers, model cards, synthetic evaluation, release approval gates, usage-cost estimation and telemetry summaries. The code is a deterministic teaching baseline; it does not call an external model or deploy a registry/monitoring service.
