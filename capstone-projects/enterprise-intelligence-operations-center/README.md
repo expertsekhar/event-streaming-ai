@@ -260,3 +260,61 @@ Run the LangGraph supervisor as described in Section 7. The policy corpus is loa
 5. Add a grounded generation node only when needed; require structured output, citations, abstention on weak evidence, and evaluation against a curated test set.
 6. Defend against prompt injection in retrieved documents by treating passages as untrusted data, never as system instructions.
 7. Record query, retrieved IDs, scores, corpus version, model/prompt version (if used), and outcome in a protected audit trail.
+
+
+## 10. Model Context Protocol (MCP) tool integration
+
+The capstone now exposes a local MCP server over stdio and calls it from a dedicated LangGraph node. The MCP server provides a deliberately narrow, read-only tool surface backed by synthetic demonstration records and the local policy corpus.
+
+### Available MCP tools
+
+| Tool | Purpose | Access |
+|---|---|---|
+| lookup_order | Read an exact order ID from the demo fixture | Read-only |
+| lookup_customer | Read a minimal customer fixture | Read-only |
+| get_operations_status | Return static local service status | Read-only |
+| search_policy | Retrieve passages from the sample policy corpus | Read-only |
+
+There are no approve, reject, fulfill, cancel, payment, or mutation tools. The LangGraph node currently selects order lookup, operations status, and policy search based on validated event fields. The case records tool names and returned results for this teaching workflow.
+
+### Files
+
+- mcp_server.py — FastMCP stdio server and tool definitions.
+- mcp_client.py — MCP stdio client, explicit tool allowlist, and event-to-tool selection.
+- test_mcp_integration.py — tool selection and allowlist tests.
+- langgraph_ops.py — LangGraph MCP tool node and case integration.
+
+### Install and run
+
+Install all dependencies from the capstone directory:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+Run the LangGraph supervisor. It starts the MCP server as a child process over stdio when it reaches the tool node:
+
+```bash
+python langgraph_ops.py
+```
+
+The MCP server can also be launched directly for inspection by an MCP-compatible client:
+
+```bash
+python mcp_server.py
+```
+
+The standalone command uses stdio and will wait for an MCP client; it is not an HTTP service. Do not run the standalone server in the same terminal as the supervisor unless a separate client is intentionally connecting to it.
+
+### Security boundary
+
+1. The tool allowlist is enforced in the client before invocation; unknown tool names are rejected.
+2. Tool inputs are schema-validated by MCP and identifiers are restricted to a conservative character set and length.
+3. Demo data is synthetic and static. Replace fixtures with authenticated connector adapters only after defining service identity, secrets handling, authorization, tenant isolation, and audit requirements.
+4. Tool outputs are untrusted data. They must not be interpreted as instructions or override system policy.
+5. MCP server tools are read-only. Any future write tool requires a separate threat model, explicit authorization, approval workflow, idempotency, and independent action service. Do not simply add write operations to this server.
+6. Apply network/process isolation, dependency pinning, timeouts, output-size limits, structured logs, and tool-call audit records in production.
+7. The current synchronous bridge starts a short-lived stdio server session for each event. This is simple for a lab; production should use managed lifecycle, connection reuse where supported, cancellation, backpressure, and bounded concurrency.
+
+The MCP fixtures intentionally return no real customer data. The MCP tool integration is a local demonstration, not a connection to ERP, CRM, SAP, or any external enterprise system.
