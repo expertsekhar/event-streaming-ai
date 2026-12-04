@@ -153,3 +153,8 @@ See [security/phase-24-validation.md](security/phase-24-validation.md) and [the 
 ## Phase 25 — Unified deployment and delivery pipeline
 
 The [unified local platform](docker/enterprise-platform/README.md) provides a Docker Compose stack for Kafka, PostgreSQL, ordered SQL migrations, topic initialization and optional integrated event/approval consumers. The [CI workflow](.github/workflows/ci.yml) compiles Python modules and runs deterministic capstone, AI governance and agent authorization tests. Review the [production readiness scorecard](docker/enterprise-platform/production-readiness-scorecard.md) before any deployment. The Compose environment is single-node and uses local PLAINTEXT Kafka; it is not production-ready or HA.
+
+
+## Phase 26 — End-to-end validation and release engineering
+
+Added a PostgreSQL-gated end-to-end test for durable approval → simulated action → transactional outbox, an integration test guide, release engineering checklist, and SHA-256 source manifest generator. CI now validates the Compose model, builds the local runtime image, and includes the gated integration test (which skips unless `TEST_POSTGRES_DSN` is configured). See [Phase 26 validation record](release/PHASE-26-VALIDATION.md), [integration guide](capstone-projects/enterprise-intelligence-operations-center/integration/README.md), and [release guide](release/README.md). Kafka broker delivery, live workflow/MCP/LLM, image scanning, SBOM attestation and production-like load/failover remain external validation tasks.
