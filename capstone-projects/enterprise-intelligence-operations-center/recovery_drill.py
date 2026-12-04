@@ -39,7 +39,8 @@ def run_command(command: list[str], timeout: int = 120) -> str:
 
 
 def wait_for_dependencies(service: str, timeout_seconds: int,
-                          dsn: str | None, brokers: str | None) -> float:
+                          dsn: str | None, brokers: str | None,
+                          compose_file: Path, env_file: Path) -> float:
     started = time.monotonic()
     deadline = started + timeout_seconds
     last_error = "not yet checked"
@@ -59,10 +60,9 @@ def wait_for_dependencies(service: str, timeout_seconds: int,
             else:
                 # For application containers, Compose health is not defined.
                 # A running state is only a process/container check, not readiness.
-                state = run_command([
-                    "docker", "compose", "-f", "docker/enterprise-platform/compose.yaml",
-                    "ps", "--status", "running", "--services",
-                ], timeout=15).splitlines()
+                state = run_command(compose_command(
+                    compose_file, env_file, "ps", "--status", "running", "--services"
+                ), timeout=15).splitlines()
                 if service in state:
                     return time.monotonic() - started
                 raise RuntimeError(f"{service} is not reported as running")
@@ -117,7 +117,7 @@ def main() -> int:
             args.compose_file, args.env_file, "restart", "--timeout", "10", service
         )
         run_command(command, timeout=args.timeout + 30)
-        recovery_seconds = wait_for_dependencies(service, args.timeout, dsn, brokers)
+        recovery_seconds = wait_for_dependencies(service, args.timeout, dsn, brokers, args.compose_file, args.env_file)
         results.append({
             "service": service,
             "restart_command_seconds": round(time.monotonic() - before, 3),
