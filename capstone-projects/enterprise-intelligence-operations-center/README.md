@@ -2,7 +2,7 @@
 
 This capstone connects the earlier Kafka and AI labs into an event-driven enterprise operations workflow. It consumes AI intelligence events, coordinates bounded specialist functions, creates operational cases, and routes invalid messages to a dead-letter topic.
 
-The capstone uses deterministic Python functions to represent supervisor, risk, and operations roles. It does not yet use LangGraph, an LLM, MCP tools, or a production workflow engine. Those are extension points, not capabilities to assume are already implemented.
+The capstone now includes two implementations: a lightweight deterministic Python orchestrator (`ops_center.py`) and a LangGraph StateGraph supervisor (`langgraph_ops.py`). The LangGraph nodes validate the event, assess risk, route to human review or standard processing, and construct a case. Specialist nodes remain deterministic policy functions: no LLM, RAG service, MCP tool, approval authority, or external business action is invoked.
 
 ## Reference architecture
 
@@ -48,6 +48,7 @@ flowchart TB
 - Routes malformed records to `enterprise.ops.dlq`.
 - Commits the source offset only after successful output delivery.
 - Includes unit tests for standard and high-value case routing.
+- Includes a LangGraph supervisor with explicit state transitions and conditional policy routing.
 
 ## 1. Start Kafka and create topics
 
@@ -157,3 +158,51 @@ The capstone does not approve, reject, fulfill, cancel, or otherwise mutate an o
 ## Chapter alignment
 
 Supports Event-Driven AI Agents, Multi-Agent Systems and Streaming Events, Real-Time BI and AI Copilots, Security/Governance/Observability, and the end-to-end intelligent enterprise platform.
+
+## 7. LangGraph supervisor implementation
+
+The LangGraph implementation is an alternative to the simpler function-based orchestrator. It makes the workflow graph explicit and testable.
+
+Graph nodes:
+
+1. `validate` — validates the incoming intelligence envelope.
+2. `risk_assessment` — calculates the deterministic risk and approval flag.
+3. Conditional route — sends approval-required cases to `human_review`; other cases to `standard`.
+4. `create_case` — creates the output case with a stable ID and `actionExecuted=false`.
+
+The LangGraph process consumes `ai.order.intelligence`, publishes cases to `enterprise.ops.langgraph.cases`, and routes invalid input to `enterprise.ops.langgraph.dlq`.
+
+Create the additional topics:
+
+```bash
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic enterprise.ops.langgraph.cases --partitions 3 --replication-factor 1
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic enterprise.ops.langgraph.dlq --partitions 3 --replication-factor 1
+```
+
+Install dependencies and run the graph tests:
+
+```bash
+cd capstone-projects/enterprise-intelligence-operations-center
+pip install -r requirements.txt
+pytest -q
+```
+
+Run the LangGraph supervisor as an alternative to `ops_center.py`:
+
+```bash
+python langgraph_ops.py
+```
+
+Do not run both consumers with the same group ID unless competing-consumer behavior is intended. The LangGraph implementation uses a separate group ID by default and separate output topics.
+
+This graph is compiled without a persistent checkpointer. It does not yet provide durable pause/resume or human-in-the-loop interrupt persistence. The human-review node only routes and marks a case; an authenticated approval service must record the actual decision.
+
+## 8. LangGraph production extensions
+
+1. Add a durable checkpointer backed by an approved database and define thread IDs, retention, and recovery procedures.
+2. Add explicit interrupt/resume for human approval, ensuring that approval is authenticated and authorization is re-evaluated on resume.
+3. Add RAG as a read-only, access-controlled retrieval node with source citations and tenant filters.
+4. Add MCP tools only behind allowlists, scoped credentials, input validation, timeouts, and audit events.
+5. Add model nodes only where a model materially improves the task; validate structured outputs and keep policy decisions deterministic.
+6. Add tracing, graph-run IDs, token/cost budgets, retries, and node-level latency metrics.
+
