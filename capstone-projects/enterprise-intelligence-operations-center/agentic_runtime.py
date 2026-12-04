@@ -42,7 +42,7 @@ def kafka_producer() -> Producer:
     })
 
 
-def publish(producer: Producer, topic: str, key: str, payload: dict[str, Any]) -> None:
+def publish(producer: Producer, topic: str, key: str, payload: dict[str, Any], parent_context=None) -> None:
     outcome = {"delivered": False, "error": None}
 
     def callback(error, _message):
@@ -50,13 +50,14 @@ def publish(producer: Producer, topic: str, key: str, payload: dict[str, Any]) -
         outcome["error"] = str(error) if error else None
 
     category = "pending" if "pending" in topic else ("dlq" if "dlq" in topic else "cases")
-    producer.produce(
-        topic,
-        key=key.encode("utf-8"),
-        value=json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"),
-        on_delivery=callback,
-        headers=inject_trace_headers(),
-    )
+    with span("messaging.publish", {"messaging.destination.name": category}, context=parent_context):
+        producer.produce(
+            topic,
+            key=key.encode("utf-8"),
+            value=json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"),
+            on_delivery=callback,
+            headers=inject_trace_headers(),
+        )
     remaining = producer.flush(30)
     if remaining or not outcome["delivered"]:
         PUBLISHES.labels(category, "error").inc()
@@ -136,7 +137,7 @@ def run_event_consumer() -> None:
                     DLQ_EVENTS.labels("event").inc()
                     payload = dlq_record(msg, exc)
                     destination, key = DLQ_TOPIC, payload["id"]
-                publish(producer, destination, key, payload)
+                publish(producer, destination, key, payload, parent_context=extract_trace_context(msg.headers()))
                 # Source offset advances only after the corresponding output is acknowledged.
                 consumer.commit(message=msg, asynchronous=False)
                 print(f"published topic={destination} key={key}")
@@ -192,7 +193,7 @@ def run_approval_consumer() -> None:
                     DLQ_EVENTS.labels("approval_resume").inc()
                     payload = dlq_record(msg, exc)
                     destination, key = DLQ_TOPIC, payload["id"]
-                publish(producer, destination, key, payload)
+                publish(producer, destination, key, payload, parent_context=extract_trace_context(msg.headers()))
                 consumer.commit(message=msg, asynchronous=False)
                 print(f"published topic={destination} key={key}")
         except KeyboardInterrupt:
