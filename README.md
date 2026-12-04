@@ -32,7 +32,7 @@ A practical, implementation-oriented codebase for designing event-driven platfor
 | `real-time-ai/` | Event intelligence, anomaly detection, RAG, and agent workflows |
 | `capstone-projects/` | Integrated enterprise scenarios |
 | `docker/` | Local development environments and compose files |
-| `kubernetes/` | Container orchestration examples |
+| `kubernetes/` | Container orchestration examples, including the Phase 13 production deployment blueprint |
 | `terraform/` | Infrastructure-as-code examples |
 | `tests/` | Automated checks and integration tests |
 | `exercises/` | Chapter exercises and lab instructions |
@@ -77,7 +77,9 @@ cd event-streaming-ai
 - [Spark Structured Streaming order analytics](spark-streaming/orders/README.md) — Kafka ingestion, JSON parsing, event-time watermarks, windowed metrics, and checkpoint recovery.
 - [Bronze–Silver–Gold Delta Lake](databricks/delta-lake/README.md) — Kafka-to-Delta streaming lakehouse with validation, deduplication, quarantine, and Gold aggregates.
 - [Event-triggered order intelligence](real-time-ai/order-intelligence/README.md) — bounded event-driven agent, policy gate, human approval flag, and DLQ handling.
-- [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and checkpointed LangGraph workflows, policy retrieval, read-only MCP tools, human approval decisions, SQLite audit/outbox, and interrupt/resume orchestration.
+- [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and checkpointed LangGraph workflows, policy retrieval, read-only MCP tools, human approval decisions, SQLite audit/outbox, interrupt/resume, and a simulated action gateway.
+- [Phase 13 production deployment blueprint](kubernetes/agentic-platform/README.md) — Kubernetes deployment patterns, pod security, network policy, autoscaling, observability, and production readiness guidance.
+- [Production architecture](docs/architecture/production-agentic-platform.md) and [validation checklist](capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md).
 - [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
 
 
