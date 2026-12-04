@@ -71,6 +71,7 @@ cd event-streaming-ai
 
 - [Kafka producer and consumer with Python](kafka/python/README.md)
 - [Kafka reliability engineering](kafka/python/reliability-lab/README.md) — partitioning, consumer groups, retries, dead-letter routing, and idempotency.
+- [Kafka Streams order analytics](kafka/streams/README.md) — Java 17 windowed customer order counts and revenue.
 
 ## Book alignment
 
