@@ -73,3 +73,7 @@ Complete [Apache Flink event-time order intelligence](../flink/orders/README.md)
 ## Spark Structured Streaming milestone
 
 Complete [Spark Structured Streaming order analytics](../spark-streaming/orders/README.md). Read Kafka events, parse the event contract, apply event-time watermarks, calculate customer-level window aggregates, and publish the results to Kafka. Compare checkpoint recovery and late-event handling with the Flink implementation.
+
+## Streaming lakehouse milestone
+
+Complete [Bronze–Silver–Gold Delta Lake](../databricks/delta-lake/README.md). Ingest raw Kafka events into Bronze, parse and validate into Silver, quarantine malformed records, deduplicate within a watermark horizon, and produce currency-aware Gold aggregates. Explore Delta history, time travel, schema evolution, and recovery.
