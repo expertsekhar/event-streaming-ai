@@ -69,7 +69,7 @@ Start the router:
 python -m event_app.retry_consumer
 ```
 
-This consumer validates input from `orders.events`. Valid events are acknowledged by the example handler. Invalid payloads are forwarded to `orders.retry`; when their `x-attempt` header reaches the configured maximum, they are sent to `orders.dlq`.
+This consumer subscribes to both `orders.events` and `orders.retry`. Valid events are acknowledged by the example handler. Invalid payloads are forwarded to `orders.retry`; because the router also consumes that topic, failures are retried until their `x-attempt` header reaches the configured maximum, after which they are sent to `orders.dlq`.
 
 For a controlled malformed-message test, use the Kafka console producer inside the broker container:
 
@@ -84,7 +84,7 @@ docker exec esai-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-serv
 docker exec esai-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders.dlq --from-beginning --property print.headers=true
 ```
 
-**Important limitation:** this compact exercise routes a failed record once per run of the router. It demonstrates the retry/DLQ hand-off contract; it is not a complete delayed-retry scheduler. A production design should use bounded retry topics with backoff tiers (for example, 1 minute, 5 minutes, 30 minutes), poison-message isolation, alerting, retention policies, and a controlled replay workflow. The sample also assumes one router owns the source group and does not implement a distributed transaction between forwarding and source-offset commit. A crash after forwarding but before commit can duplicate the forwarded record.
+**Important limitation:** the exercise retries immediately; it does not implement delayed backoff, retry scheduling, or a distributed transaction between forwarding and source-offset commit. A production design should use bounded retry topics with backoff tiers (for example, 1 minute, 5 minutes, 30 minutes), poison-message isolation, alerting, retention policies, and a controlled replay workflow. A crash after forwarding but before committing the source offset can duplicate the forwarded record, so downstream processing must be idempotent.
 
 ## 5. Idempotent consumer
 
