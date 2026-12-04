@@ -1,6 +1,6 @@
-# Local Kafka Environment
+# Local Kafka, PostgreSQL, and Connect Environment
 
-This folder provides a single-node Apache Kafka environment using KRaft mode. It is intended for local development and learning, not production deployment.
+This folder provides a single-node Apache Kafka environment using KRaft mode, plus PostgreSQL and a Debezium Kafka Connect worker for the CDC lab. It is intended for local development and learning, not production deployment.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ docker compose -f docker/kafka/docker-compose.yml up -d
 docker compose -f docker/kafka/docker-compose.yml ps
 ```
 
-Kafka is exposed to host applications at `localhost:9092`.
+Kafka is exposed to host applications at `localhost:9092`. The internal Docker listener is `kafka:29092` for services in this Compose project. PostgreSQL is exposed at `localhost:5432`; Kafka Connect REST is exposed at `http://localhost:8083`.
 
 ## Create the learning topic
 
@@ -58,6 +58,8 @@ docker compose -f docker/kafka/docker-compose.yml down -v
 ## Important notes
 
 - One broker and replication factor one do not provide high availability.
+- PostgreSQL uses `wal_level=logical` and a demonstration `app` account for Debezium. These credentials are not suitable for production.
+- The Connect worker uses a single-node internal topic configuration and plaintext networking for local learning.
 - PLAINTEXT is used for local learning only. Do not expose this listener to untrusted networks.
 - The named volume persists data between restarts.
 - The host listener is advertised as `localhost:9092`; this is suitable for applications running on the same host. Containerized clients need a separately configured internal listener in a multi-service compose setup.
