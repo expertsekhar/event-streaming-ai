@@ -75,6 +75,7 @@ cd event-streaming-ai
 - [PostgreSQL + Debezium CDC](debezium-cdc/README.md) — capture inserts, updates, and deletes through Kafka Connect.
 - [Apache Flink order intelligence](flink/orders/README.md) — event-time windows, watermarks, customer aggregates, and high-value order alerts.
 - [Spark Structured Streaming order analytics](spark-streaming/orders/README.md) — Kafka ingestion, JSON parsing, event-time watermarks, windowed metrics, and checkpoint recovery.
+- [Bronze–Silver–Gold Delta Lake](databricks/delta-lake/README.md) — Kafka-to-Delta streaming lakehouse with validation, deduplication, quarantine, and Gold aggregates.
 
 ## Book alignment
 
