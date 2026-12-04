@@ -143,3 +143,8 @@ Complete the [performance engineering lab](../capstone-projects/enterprise-intel
 ## Phase 19 — Advanced reliability and enterprise resilience
 
 Study the [resilience lab](../capstone-projects/enterprise-intelligence-operations-center/resilience/README.md), run the resilience unit tests, then rehearse bounded retry, circuit breaker, bulkhead, rate limiting and controlled DLQ redrive. Use the chaos exercise matrix to test model/MCP timeouts, PostgreSQL outage, Kafka interruption, slow consumers and duplicate replay. Record evidence and recovery time; do not treat pod restart as proof of resilience.
+
+
+## Phase 20 — Enterprise security, zero trust and AI governance
+
+Review the [security guide](../security/README.md), then adapt the Kafka TLS/SASL and ACL examples to an isolated secured cluster. Review the PostgreSQL non-login roles and grants against the actual schema and all SQL paths before applying. Validate MCP authorization at the server boundary, treat events/documents/tool outputs as untrusted, and verify that agent output cannot bypass the separate action gateway. Complete all 12 security validation checks and record evidence. The local Compose environment remains an intentionally plaintext learning stack and is not a production security baseline.
