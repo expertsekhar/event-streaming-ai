@@ -44,6 +44,49 @@ jobs:
       - name: Run agent tool authorization tests
         run: python -m pytest -q security/agent-tool-gateway/test_policy.py
 
+  broker-postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: local-only-change-me
+      POSTGRES_DB: event_streaming_ai
+      TEST_POSTGRES_DSN: postgresql://app:local-only-change-me@localhost:5432/event_streaming_ai
+      KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Start Kafka and PostgreSQL
+        run: |
+          docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml up -d kafka postgres
+          for attempt in $(seq 1 40); do
+            docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml ps --status running | grep -q kafka && break
+            sleep 3
+          done
+          docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml run --rm migrate
+      - name: Install integration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r capstone-projects/enterprise-intelligence-operations-center/requirements.txt
+          python -m pip install -r capstone-projects/enterprise-intelligence-operations-center/postgres/requirements.txt
+      - name: Run real Kafka and PostgreSQL integration test
+        run: |
+          python -m pytest -q -ra --junitxml=phase27-integration-results.xml capstone-projects/enterprise-intelligence-operations-center/integration/test_phase27_broker_postgres.py
+      - name: Upload integration test report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase27-integration-test-report
+          path: phase27-integration-results.xml
+          if-no-files-found: warn
+      - name: Stop services
+        if: always()
+        run: docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml down -v
+
   container-build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
