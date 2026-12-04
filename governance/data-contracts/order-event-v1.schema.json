@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/contracts/order-event-v1.schema.json",
+  "title": "Enterprise Order Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["specversion", "id", "source", "type", "time", "data"],
+  "properties": {
+    "specversion": {"const": "1.0"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "source": {"type": "string", "minLength": 1, "maxLength": 256},
+    "type": {"enum": ["com.example.orders.created.v1", "com.example.orders.updated.v1"]},
+    "time": {"type": "string", "format": "date-time"},
+    "datacontenttype": {"type": "string", "default": "application/json"},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orderId", "amount", "currency", "customerRef"],
+      "properties": {
+        "orderId": {"type": "string", "minLength": 1, "maxLength": 64},
+        "amount": {"type": "number", "minimum": 0},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "customerRef": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Opaque reference; do not place customer name, email or phone here."},
+        "classification": {"enum": ["INTERNAL", "CONFIDENTIAL", "RESTRICTED"], "default": "CONFIDENTIAL"},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 128}
+      }
+    }
+  }
+}
