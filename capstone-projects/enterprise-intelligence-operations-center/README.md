@@ -481,3 +481,18 @@ pytest -q test_postgres_store.py
 ```
 
 The integration tests are opt-in and have not been executed in the repository environment. The checkpointer helper is provided for graph compilation but the existing SQLite-based `langgraph_ops.py` process has not yet been switched to it. The identity map is synthetic; production must use verified IAM claims and a policy service. All action writes remain confined to a synthetic `demo_orders` table. See the lab README for outbox relay semantics and production controls.
+
+
+## 16. Phase 15 — PostgreSQL outbox relay
+
+See [the outbox relay guide](postgres/relay-README.md). Migration 002 adds leases, retry scheduling, dead-letter storage, and a consumer inbox. `outbox_relay.py` claims due rows with `FOR UPDATE SKIP LOCKED`, publishes with Kafka producer acknowledgements, and marks rows only after delivery success. Failures receive bounded exponential backoff and eventually move to the dead-letter table. `postgres_consumer.py` provides an inbox insert for duplicate detection.
+
+Run from this directory after migrations 001 and 002:
+
+```bash
+python -m pip install -r postgres/requirements.txt
+export DATABASE_URL='postgresql://user:password@localhost:5432/event_streaming_ai'
+python outbox_relay.py
+```
+
+The implementation is a teaching baseline. It flushes synchronously per record and does not yet implement lease renewal, metrics export, or a dead-letter replay CLI. Delivery is at-least-once; consumers must deduplicate by stable event ID. Integration tests are opt-in and have not been executed in the repository environment.
