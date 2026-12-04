@@ -29,6 +29,8 @@ def test_standard_event_routes_to_standard_queue(graph):
     assert case["data"]["operations"]["queue"] == "standard-processing"
     assert case["data"]["status"] == "RECOMMENDED"
     assert case["data"]["actionExecuted"] is False
+    assert case["data"]["policyEvidence"]
+    assert case["data"]["risk"]["policyEvidenceFound"] is True
 
 
 def test_high_value_event_routes_to_human_review(graph):
