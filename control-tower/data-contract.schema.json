@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enterprise AI Control Tower Summary",
+  "type": "object",
+  "required": [
+    "metadata",
+    "scorecard",
+    "streaming",
+    "dataGovernance",
+    "ai",
+    "operations",
+    "finops",
+    "incidents",
+    "approvals",
+    "aiAssets"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "environment",
+        "sourceMode",
+        "generatedAt",
+        "warning"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "DEMO",
+            "DEV",
+            "STAGING",
+            "PRODUCTION"
+          ]
+        },
+        "sourceMode": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "freshnessSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warning": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "scorecard": {
+      "type": "object"
+    },
+    "streaming": {
+      "type": "object"
+    },
+    "dataGovernance": {
+      "type": "object"
+    },
+    "ai": {
+      "type": "object"
+    },
+    "operations": {
+      "type": "object"
+    },
+    "finops": {
+      "type": "object"
+    },
+    "incidents": {
+      "type": "array"
+    },
+    "approvals": {
+      "type": "array"
+    },
+    "aiAssets": {
+      "type": "array"
+    }
+  },
+  "additionalProperties": false
+}
