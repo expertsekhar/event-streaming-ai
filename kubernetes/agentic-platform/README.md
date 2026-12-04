@@ -61,3 +61,8 @@ The [performance lab](../../capstone-projects/enterprise-intelligence-operations
 ## Phase 20 security baseline
 
 See the repository [security guide](../../security/README.md) for Kafka authentication/authorization templates, PostgreSQL role grants, agent/MCP trust boundaries and security validation checks. The sample manifests and local compose stack are not a fully hardened deployment. Configure identity, secret delivery, TLS, ACLs, database grants and egress policy for the target environment before rollout.
+
+
+## Phase 24 secure workload and tool boundary
+
+Review [secure-workload-template.yaml](secure-workload-template.yaml) and [agent-tool-gateway-network-policy.yaml](agent-tool-gateway-network-policy.yaml). The template follows Restricted Pod Security settings and allows ingress only from the operations supervisor pod selector, with no egress. Adapt labels, image digest, probes, ports and dependency policies to the actual gateway deployment. Validate using the target cluster's admission controller and CNI; a YAML manifest alone does not prove enforcement.
