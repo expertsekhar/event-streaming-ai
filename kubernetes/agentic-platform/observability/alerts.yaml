@@ -1,0 +1,31 @@
+groups:
+  - name: event-agentic-platform
+    rules:
+      - alert: OperationsSupervisorUnavailable
+        expr: up{job="operations-supervisor"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: Operations supervisor scrape target is unavailable
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumer_group_lag > 10000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Kafka consumer lag exceeds the example threshold
+      - alert: WorkflowCheckpointFailures
+        expr: increase(workflow_checkpoint_failures_total[10m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Workflow checkpoint failures detected
+      - alert: ActionGatewayAuthorizationDenials
+        expr: increase(action_gateway_authorization_denials_total[10m]) > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Action gateway authorization denials exceed the example threshold
