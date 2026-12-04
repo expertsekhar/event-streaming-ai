@@ -148,3 +148,8 @@ Open the [Enterprise AI Control Tower](control-tower/README.md) for the read-onl
 ## Phase 24 — Zero-trust security and agent runtime hardening
 
 See [security/phase-24-validation.md](security/phase-24-validation.md) and [the agent tool gateway](security/agent-tool-gateway/README.md). This phase adds a deterministic read-only tool allowlist, verified-principal contract, argument validation, adversarial policy tests, a restricted Kubernetes workload template and a supervisor-only NetworkPolicy. It complements the Phase 20 Kafka/PostgreSQL templates. Identity-token verification, production MCP integration, live cluster enforcement and penetration testing remain deployment tasks.
+
+
+## Phase 25 — Unified deployment and delivery pipeline
+
+The [unified local platform](docker/enterprise-platform/README.md) provides a Docker Compose stack for Kafka, PostgreSQL, ordered SQL migrations, topic initialization and optional integrated event/approval consumers. The [CI workflow](.github/workflows/ci.yml) compiles Python modules and runs deterministic capstone, AI governance and agent authorization tests. Review the [production readiness scorecard](docker/enterprise-platform/production-readiness-scorecard.md) before any deployment. The Compose environment is single-node and uses local PLAINTEXT Kafka; it is not production-ready or HA.
