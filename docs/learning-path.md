@@ -153,3 +153,8 @@ Review the [security guide](../security/README.md), then adapt the Kafka TLS/SAS
 ## Stage 7 — Data governance and privacy engineering
 
 Work through [governance/README.md](../governance/README.md). Review the classification model, validate the order-event JSON Schema, inspect the OpenLineage event, and run the [privacy engineering tests](../governance/privacy/README.md). Then review the [privacy rights workflow](../governance/privacy/rights-workflow.md) and migration 003. Map each control to your organisation's actual data inventory, approved retention schedule, privacy notices and legal requirements before deployment.
+
+
+## Stage 8 — Enterprise AI governance and ModelOps
+
+Complete [ai-governance/README.md](../ai-governance/README.md). Review the model registry, prompt asset, model card and risk policy. Run the deterministic evaluation and governance tests. Practise a failed release gate, missing approval and rollback-target check. Map the sample metrics to production telemetry and establish risk-owner thresholds before deployment. No external model is called by these examples.
