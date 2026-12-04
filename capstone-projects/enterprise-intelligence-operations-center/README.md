@@ -536,3 +536,8 @@ See [ai-governance/README.md](../../../ai-governance/README.md) for the model/ag
 ## Phase 23 — Enterprise AI Control Tower
 
 See the repository [Control Tower guide](../../../control-tower/README.md) for a read-only executive/operations dashboard covering event health, governance, AI asset lifecycle, evaluation, FinOps estimates, approvals and incidents. Its bundled values are synthetic fixtures. The Grafana dashboard under `kubernetes/agentic-platform/observability/control-tower-dashboard.json` visualizes only the Phase 17 application metrics; it does not supply consumer lag, durable approval backlog, lineage, model evaluation or invoice data without separate adapters.
+
+
+## Phase 25 — Unified deployment and CI
+
+The repository [unified Compose environment](../../../docker/enterprise-platform/README.md) assembles Kafka, PostgreSQL, migrations, topic initialization and optional event/approval consumer containers using this capstone runtime. The SQL migration sequence begins with the synthetic `demo_orders` fixture and then applies persistence/outbox/governance tables. The GitHub Actions workflow runs selected deterministic tests and Python compilation. The Compose profile is local-only: Kafka is PLAINTEXT, credentials are illustrative, and no production identity, MCP/model endpoint, ERP integration or HA topology is included.
