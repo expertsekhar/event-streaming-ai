@@ -79,6 +79,7 @@ class CircuitBreaker:
         self._failures = 0
         self._opened_at = 0.0
         self._probe_in_flight = False
+        self._generation = 0
 
     @property
     def state(self) -> CircuitState:
@@ -100,6 +101,7 @@ class CircuitBreaker:
                 if self._probe_in_flight:
                     raise CircuitOpenError("half-open probe already in flight")
                 self._probe_in_flight = True
+            generation = self._generation
         try:
             result = operation()
         except Exception:
@@ -108,12 +110,16 @@ class CircuitBreaker:
                 if self._state == CircuitState.HALF_OPEN or self._failures >= self.failure_threshold:
                     self._state = CircuitState.OPEN
                     self._opened_at = self._clock()
+                    self._generation += 1
                     self._probe_in_flight = False
             raise
         with self._lock:
-            self._failures = 0
-            self._state = CircuitState.CLOSED
-            self._probe_in_flight = False
+            # An older in-flight success must not close a breaker opened by a
+            # newer concurrent failure.
+            if generation == self._generation and self._state != CircuitState.OPEN:
+                self._failures = 0
+                self._state = CircuitState.CLOSED
+                self._probe_in_flight = False
         return result
 
 
