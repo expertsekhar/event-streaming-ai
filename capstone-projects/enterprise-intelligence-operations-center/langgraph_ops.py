@@ -99,6 +99,7 @@ def standard_node(state: OpsState) -> dict[str, Any]:
 def case_node(state: OpsState) -> dict[str, Any]:
     data, risk, operations = state["data"], state["risk"], state["operations"]
     evidence = state.get("policy_evidence", [])
+    tool_results = state.get("mcp_tool_results", [])
     source_id = data["sourceEventId"]
     now = datetime.now(timezone.utc).isoformat()
     approval = risk["approvalRequired"]
