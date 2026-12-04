@@ -81,3 +81,7 @@ Complete [Bronze–Silver–Gold Delta Lake](../databricks/delta-lake/README.md)
 ## Event-triggered AI milestone
 
 Complete [Event-Triggered Order Intelligence](../real-time-ai/order-intelligence/README.md). Consume order events, validate their envelope, classify them with transparent baseline rules, apply a human-approval policy for high-value orders, and publish recommendations to Kafka. Invalid events are routed to a dead-letter topic. The agent recommends; it does not execute business actions.
+
+## Enterprise Intelligence Operations Center capstone
+
+Complete [Enterprise Intelligence Operations Center](../capstone-projects/enterprise-intelligence-operations-center/README.md). Connect order events, the Phase 8 intelligence agent, a supervisor coordinating bounded risk and operations specialists, case publication, human-review routing, and dead-letter handling. Treat this as a deterministic reference implementation; LangGraph, RAG, MCP, durable audit, and production action services are documented extension points.
