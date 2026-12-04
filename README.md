@@ -78,6 +78,8 @@ cd event-streaming-ai
 - [Bronze–Silver–Gold Delta Lake](databricks/delta-lake/README.md) — Kafka-to-Delta streaming lakehouse with validation, deduplication, quarantine, and Gold aggregates.
 - [Event-triggered order intelligence](real-time-ai/order-intelligence/README.md) — bounded event-driven agent, policy gate, human approval flag, and DLQ handling.
 - [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and checkpointed LangGraph workflows, policy retrieval, read-only MCP tools, human approval decisions, SQLite audit/outbox, and interrupt/resume orchestration.
+- [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
+
 
 ## Book alignment
 
