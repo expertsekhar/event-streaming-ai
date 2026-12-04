@@ -14,7 +14,7 @@ from typing import Any
 from confluent_kafka import Consumer, KafkaError, Producer
 from langgraph_ops import build_graph, start_event, resume_event, thread_config
 from observability import (
-    EVENTS, PUBLISHES, WORKFLOW_SECONDS, APPROVAL_WAITING, ACTION_REQUESTS,
+    EVENTS, PUBLISHES, WORKFLOW_SECONDS, APPROVAL_REQUESTS, ACTION_REQUESTS,
     DLQ_EVENTS, PROCESSING_ERRORS, start_metrics, configure_tracing, span,
     inject_trace_headers, extract_trace_context,
 )
@@ -126,7 +126,7 @@ def run_event_consumer() -> None:
                             "data": request,
                         }
                         destination, key = PENDING_TOPIC, request["caseId"]
-                        APPROVAL_WAITING.inc()
+                        APPROVAL_REQUESTS.inc()
                     else:
                         payload = result["case"]
                         destination, key = CASE_TOPIC, payload["data"]["caseId"]
