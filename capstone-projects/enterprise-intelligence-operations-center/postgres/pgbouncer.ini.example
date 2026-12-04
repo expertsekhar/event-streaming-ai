@@ -1,0 +1,20 @@
+; Example only. Use secret-managed credentials and TLS in real deployments.
+[databases]
+agentic = host=postgres.internal port=5432 dbname=agentic
+
+[pgbouncer]
+listen_addr = 0.0.0.0
+listen_port = 6432
+auth_type = scram-sha-256
+auth_file = /run/secrets/pgbouncer-users.txt
+pool_mode = transaction
+max_client_conn = 500
+default_pool_size = 30
+min_pool_size = 5
+reserve_pool_size = 10
+reserve_pool_timeout = 3
+max_db_connections = 40
+server_idle_timeout = 600
+query_wait_timeout = 30
+; Configure server_tls_sslmode/server_tls_ca_file and client TLS
+; according to your deployed PgBouncer version and PKI policy.
