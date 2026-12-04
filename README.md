@@ -138,3 +138,8 @@ See [governance/README.md](governance/README.md) for the classification taxonomy
 ## Phase 22 — Enterprise AI governance and ModelOps
 
 See [ai-governance/README.md](ai-governance/README.md) for model/agent inventory, prompt versioning, risk tiers, model cards, synthetic evaluation, release approval gates, usage-cost estimation and telemetry summaries. The code is a deterministic teaching baseline; it does not call an external model or deploy a registry/monitoring service.
+
+
+## Phase 23 — Enterprise AI Control Tower
+
+Open the [Enterprise AI Control Tower](control-tower/README.md) for the read-only reference UI, synthetic dashboard fixture, versioned data contract, and Grafana operations dashboard. Run `python -m http.server 8000` from the repository root and visit `http://localhost:8000/control-tower/`. The UI is explicitly marked DEMO; it is not connected to production telemetry, data stores, model providers or billing APIs.
