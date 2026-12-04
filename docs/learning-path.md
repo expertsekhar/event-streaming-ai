@@ -53,3 +53,7 @@ For every lab:
 ## First runnable milestone: Kafka with Python
 
 The first implementation lab is available at [kafka/python](../kafka/python/README.md). It uses the local KRaft broker in [docker/kafka](../docker/kafka/README.md), a Python producer, a consumer group, and unit tests for the event contract.
+
+## Kafka reliability milestone
+
+After the first producer/consumer lab, complete [Kafka Reliability Engineering](../kafka/python/reliability-lab/README.md). It covers partition-key choices, consumer-group parallelism, manual offset commits, retry/DLQ routing, and an SQLite inbox for idempotent business processing. The examples make their delivery-semantics boundaries explicit.
