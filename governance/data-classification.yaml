@@ -1,0 +1,47 @@
+version: 1
+classification_levels:
+  PUBLIC:
+    description: Approved for unrestricted external publication.
+    default_controls: [owner, approved_purpose, version]
+  INTERNAL:
+    description: Non-public business information with limited business impact.
+    default_controls: [owner, purpose, retention, access_group, audit]
+  CONFIDENTIAL:
+    description: Sensitive commercial, operational, employee or customer information.
+    default_controls: [owner, purpose, retention, access_group, encryption, audit, masking]
+  RESTRICTED:
+    description: High-impact personal data, credentials, regulated records or critical security data.
+    default_controls: [owner, purpose, retention, strict_access, encryption, tokenisation_or_redaction, audit, approval]
+metadata_required:
+  - asset_id
+  - asset_name
+  - owner
+  - steward
+  - system_of_record
+  - business_purpose
+  - classification
+  - personal_data
+  - retention_policy_id
+  - access_policy_id
+  - schema_version
+  - last_reviewed_at
+personal_data_categories:
+  - direct_identifier
+  - contact_information
+  - financial_identifier
+  - employee_information
+  - precise_location
+  - sensitive_free_text
+handling:
+  event_streams:
+    - use opaque subject references where possible
+    - avoid embedding full customer or employee profiles
+    - validate purpose and source before downstream enrichment
+    - restrict raw topic and dead-letter access
+  ai_context:
+    - retrieve only approved fields for the declared task purpose
+    - redact direct identifiers unless essential and authorised
+    - do not use personal data to train or fine-tune models without a separately approved basis
+  observability:
+    - prohibit personal data, secrets and raw payloads in metric labels
+    - use correlation IDs that are not direct identifiers
