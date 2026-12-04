@@ -1,5 +1,6 @@
 name: CI
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -7,7 +8,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Queue a follow-up validation instead of cancelling an in-progress CI run.
+  cancel-in-progress: false
 jobs:
   python-quality:
     runs-on: ubuntu-latest
@@ -64,7 +66,15 @@ jobs:
         run: |
           docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml up -d kafka postgres
           for attempt in $(seq 1 40); do
-            docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml ps --status running | grep -q kafka && break
+            if docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1; then
+              echo "Kafka is ready"
+              break
+            fi
+            if [ "$attempt" -eq 40 ]; then
+              echo "Kafka did not become ready within 120 seconds"
+              docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml logs kafka
+              exit 1
+            fi
             sleep 3
           done
           docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml run --rm migrate
