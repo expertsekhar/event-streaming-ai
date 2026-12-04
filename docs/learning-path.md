@@ -77,3 +77,7 @@ Complete [Spark Structured Streaming order analytics](../spark-streaming/orders/
 ## Streaming lakehouse milestone
 
 Complete [Bronze–Silver–Gold Delta Lake](../databricks/delta-lake/README.md). Ingest raw Kafka events into Bronze, parse and validate into Silver, quarantine malformed records, deduplicate within a watermark horizon, and produce currency-aware Gold aggregates. Explore Delta history, time travel, schema evolution, and recovery.
+
+## Event-triggered AI milestone
+
+Complete [Event-Triggered Order Intelligence](../real-time-ai/order-intelligence/README.md). Consume order events, validate their envelope, classify them with transparent baseline rules, apply a human-approval policy for high-value orders, and publish recommendations to Kafka. Invalid events are routed to a dead-letter topic. The agent recommends; it does not execute business actions.
