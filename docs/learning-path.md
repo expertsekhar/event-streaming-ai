@@ -61,3 +61,7 @@ After the first producer/consumer lab, complete [Kafka Reliability Engineering](
 ## Kafka Streams milestone
 
 Complete [Kafka Streams real-time order analytics](../kafka/streams/README.md). Build the Java 17 topology, re-key order events by customer, calculate one-minute event-time window aggregates, and publish metric updates to a downstream topic. The lab documents timestamp, currency, state-store, and delivery-guarantee boundaries.
+
+## Change Data Capture milestone
+
+Complete [PostgreSQL + Debezium CDC](../debezium-cdc/README.md). Start PostgreSQL, Kafka, and Kafka Connect; register the Debezium connector; then inspect initial snapshot, insert, update, and delete events. Pay particular attention to replication slots, connector offsets, event keys, and duplicate-safe downstream processing.
