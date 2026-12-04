@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/approval-decision-v1.schema.json",
+  "title": "Enterprise Operations Approval Decision",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "data"],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string" },
+    "type": { "const": "com.example.enterprise.ops.approval.decision.v1" },
+    "time": { "type": "string", "format": "date-time" },
+    "data": {
+      "type": "object",
+      "required": ["caseId", "orderId", "requestId", "decision", "actorId", "actorRole", "reason", "decidedAt", "actionExecuted"],
+      "properties": {
+        "caseId": { "type": "string", "minLength": 1 },
+        "orderId": { "type": "string", "minLength": 1 },
+        "requestId": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["APPROVED", "REJECTED"] },
+        "actorId": { "type": "string", "minLength": 1 },
+        "actorRole": { "enum": ["OPS_APPROVER", "RISK_APPROVER", "OPS_ADMIN"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "actionExecuted": { "const": false }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
