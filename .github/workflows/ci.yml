@@ -37,9 +37,20 @@ jobs:
       - name: Run deterministic policy and resilience tests
         working-directory: capstone-projects/enterprise-intelligence-operations-center
         run: |
-          python -m pytest -q test_resilience.py test_action_gateway.py test_approval_service.py
+          python -m pytest -q test_resilience.py test_action_gateway.py test_approval_service.py integration/test_phase26_end_to_end.py
       - name: Run AI governance tests
         run: |
           python -m pytest -q ai-governance/test_governance.py ai-governance/evaluation/test_evaluate.py
       - name: Run agent tool authorization tests
         run: python -m pytest -q security/agent-tool-gateway/test_policy.py
+
+  container-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate Compose configuration
+        run: docker compose --env-file docker/enterprise-platform/.env.example -f docker/enterprise-platform/compose.yaml config --quiet
+      - name: Build local runtime image
+        run: docker build --file docker/enterprise-platform/Dockerfile --tag event-streaming-ai:ci .
