@@ -123,3 +123,8 @@ The project license will be stated in `LICENSE` before code contributions are ac
 ## Phase 19 — Advanced reliability and enterprise resilience
 
 The [resilience lab](capstone-projects/enterprise-intelligence-operations-center/resilience/README.md) adds bounded retries with jitter, circuit breaker states, bulkheads, local rate limiting, controlled DLQ redrive, and chaos-exercise guidance. Run `pytest -q test_resilience.py` from the capstone directory. DLQ redrive defaults to dry-run and should target a dedicated replay topic after manual review. These examples are instructional and require environment-specific validation before production use.
+
+
+## Phase 20 — Enterprise security and AI governance
+
+See [security/README.md](security/README.md) for Kafka TLS/SASL and ACL templates, PostgreSQL non-login role grants, MCP/agent trust boundaries, data protection, and a security validation checklist. The local Docker Compose stack remains plaintext and demo-only; the security templates are separate deployment examples and must be adapted and validated before use.
