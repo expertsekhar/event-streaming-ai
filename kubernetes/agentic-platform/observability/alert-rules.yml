@@ -25,11 +25,3 @@ groups:
         annotations:
           summary: Agentic workflow p95 latency exceeds 15 seconds
           description: Check policy retrieval, MCP calls, PostgreSQL checkpointing, and Kafka publish latency.
-      - alert: AgenticApprovalBacklog
-        expr: agentic_approval_waiting > 100
-        for: 10m
-        labels:
-          severity: warning
-        annotations:
-          summary: Approval waiting gauge exceeds threshold
-          description: This process-local gauge is a demonstration signal; use a durable cross-instance backlog metric in production.
