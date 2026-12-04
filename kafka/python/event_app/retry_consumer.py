@@ -52,8 +52,9 @@ def main() -> None:
         "enable.idempotence": True,
         "acks": "all",
     })
-    consumer.subscribe([source_topic])
-    print(f"Validating {source_topic}; max attempts={max_attempts}")
+    retry_topic = "orders.retry"
+    consumer.subscribe([source_topic, retry_topic])
+    print(f"Validating {source_topic} and {retry_topic}; max attempts={max_attempts}")
 
     try:
         while RUNNING:
