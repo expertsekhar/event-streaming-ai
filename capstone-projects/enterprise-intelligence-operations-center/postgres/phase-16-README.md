@@ -87,3 +87,8 @@ The command looks up the durable approval event ID in PostgreSQL, verifies that 
 - The policy corpus, MCP fixtures, and action order store remain synthetic. No ERP, CRM, SAP, inventory, payment, or fulfillment API is called.
 - The relay's synchronous flush-per-record implementation is a learning baseline. Add lease renewal, bounded asynchronous batches, health/metrics, dead-letter replay, and alerting before production.
 - Integration with PostgreSQL, Kafka, MCP, and LangGraph has not been executed in this repository environment. Run the tests and a disposable infrastructure exercise before claiming runtime validation.
+
+
+## Operational visibility (Phase 17)
+
+The [Phase 17 observability guide](../../../../kubernetes/agentic-platform/observability/README.md) adds traces, application metrics, dashboards, alerts, and controlled failure-injection exercises around this integrated workflow. Install `../observability-requirements.txt` from the capstone directory before starting the runtime. See the failure-injection guide for isolated malformed-event, dependency-outage, and replay scenarios.
