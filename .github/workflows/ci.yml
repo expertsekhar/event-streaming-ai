@@ -37,7 +37,7 @@ jobs:
       - name: Run deterministic policy and resilience tests
         working-directory: capstone-projects/enterprise-intelligence-operations-center
         run: |
-          python -m pytest -q resilience/test_resilience.py test_action_gateway.py test_approval_service.py
+          python -m pytest -q test_resilience.py test_action_gateway.py test_approval_service.py
       - name: Run AI governance tests
         run: |
           python -m pytest -q ai-governance/test_governance.py ai-governance/evaluation/test_evaluate.py
