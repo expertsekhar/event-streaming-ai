@@ -1,0 +1,48 @@
+# Phase 13 — Production Deployment Blueprint
+
+This directory provides Kubernetes-oriented deployment patterns for the Event Streaming & AI capstone. It is a reference blueprint, not a turnkey production installation. Replace image, secret, domain, storage, policy, and endpoint placeholders with approved environment values.
+
+## Deployment model
+- Run API and consumer workloads as separate Deployments and consumer groups.
+- Use managed PostgreSQL for durable LangGraph checkpoints, approvals, and outbox/inbox state; do not use the local SQLite demos in production.
+- Use managed Kafka or a properly operated cluster with TLS, authentication, ACLs, quotas, replication, and tested retention.
+- Keep model/retrieval services internal and authenticated; agents receive scoped read capabilities only.
+- Keep the action gateway as a separate authorization boundary.
+- Source secrets from an external secret manager; never commit values.
+- Export traces, metrics, and logs through OpenTelemetry.
+
+## Files
+- namespace.yaml — namespace with restricted pod-security labels.
+- service-account.yaml — workload identity boundary.
+- operations-deployment.yaml — example internal workload and Service.
+- network-policy.yaml — default-deny plus DNS egress; add reviewed dependency rules for the target CNI.
+- pod-disruption-budget.yaml and hpa.yaml — availability and scaling examples.
+- observability/ — OpenTelemetry Collector and example Prometheus alerts.
+
+## Apply order
+1. Customize all manifests and use immutable image digests.
+2. Create namespace and service account.
+3. Configure workload identity, external secrets, TLS trust, Kafka ACLs, and database roles.
+4. Add required Kafka, PostgreSQL, identity-provider, model endpoint, and telemetry network rules.
+5. Apply workloads only after probes and resource requests are tuned.
+6. Verify readiness, lag, connection pools, checkpoint latency, traces, and alert delivery.
+
+```bash
+kubectl apply -f namespace.yaml
+kubectl apply -f service-account.yaml
+# Configure secrets and reviewed network rules before workloads.
+kubectl apply -f network-policy.yaml
+kubectl apply -f operations-deployment.yaml
+kubectl apply -f pod-disruption-budget.yaml
+kubectl apply -f hpa.yaml
+```
+
+## Production decisions
+- PostgreSQL HA/failover, pooling, backups, PITR, encryption, migrations, and checkpoint retention.
+- Kafka partitions, replication, min ISR, consumer strategy, ACLs, schema compatibility, and DR.
+- Identity provider, service-to-service authentication, user delegation, approval expiry/revocation, and separation of duties.
+- Data classification, tenant isolation, PII minimization, retention/deletion, and audit immutability.
+- SLOs for event acceptance, processing, approval, action completion, and recovery.
+- Model versioning, prompt governance, evaluation gates, fallbacks, and inference budgets.
+
+The manifests use placeholder images and example settings. Kafka and PostgreSQL are intentionally external dependencies; stateful production services need their own HA and recovery design. The sample default-deny network policy blocks unspecified traffic until dependency-specific egress rules are added. Kubernetes deployment alone does not establish production readiness.
