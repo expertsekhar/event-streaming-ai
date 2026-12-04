@@ -2,7 +2,7 @@
 
 This capstone connects the earlier Kafka and AI labs into an event-driven enterprise operations workflow. It consumes AI intelligence events, coordinates bounded specialist functions, creates operational cases, and routes invalid messages to a dead-letter topic.
 
-The capstone now includes two implementations: a lightweight deterministic Python orchestrator (`ops_center.py`) and a LangGraph StateGraph supervisor (`langgraph_ops.py`). The LangGraph nodes validate the event, assess risk, route to human review or standard processing, and construct a case. Specialist nodes remain deterministic policy functions: no LLM, RAG service, MCP tool, approval authority, or external business action is invoked.
+The capstone includes a lightweight deterministic Python orchestrator (ops_center.py) and a LangGraph StateGraph supervisor (langgraph_ops.py). The LangGraph path validates events, retrieves policy evidence from a local TF-IDF index, assesses risk, routes to human review or standard processing, and constructs a case with evidence references. Specialist decisions remain deterministic: no LLM generation, MCP tool, approval authority, or external business action is invoked.
 
 ## Reference architecture
 
@@ -48,7 +48,8 @@ flowchart TB
 - Routes malformed records to `enterprise.ops.dlq`.
 - Commits the source offset only after successful output delivery.
 - Includes unit tests for standard and high-value case routing.
-- Includes a LangGraph supervisor with explicit state transitions and conditional policy routing.
+- Includes a LangGraph supervisor with explicit state transitions, conditional policy routing, and policy evidence references.
+- Includes an offline TF-IDF policy retriever with document IDs, versions, excerpts, and classification filtering.
 
 ## 1. Start Kafka and create topics
 
@@ -206,3 +207,56 @@ This graph is compiled without a persistent checkpointer. It does not yet provid
 5. Add model nodes only where a model materially improves the task; validate structured outputs and keep policy decisions deterministic.
 6. Add tracing, graph-run IDs, token/cost budgets, retries, and node-level latency metrics.
 
+
+
+## 9. Policy RAG and evidence retrieval
+
+The LangGraph path now includes a retrieval node between event validation and risk assessment.
+
+```mermaid
+flowchart LR
+    A[Validated event] --> B[Build policy query]
+    B --> C[Apply document clearance]
+    C --> D[TF-IDF vector retrieval]
+    D --> E[Top policy passages]
+    E --> F[Risk assessment]
+    F --> G[Case with evidence references]
+```
+
+### Included policy corpus
+
+The policy-knowledge directory contains teaching examples:
+
+- POL-ORD-001 — order approval and risk review
+- POL-DATA-002 — operational data handling
+- SOP-OPS-003 — operational incident escalation
+
+Each Markdown file uses front matter for document_id, title, classification, version, and owner. Treat these as synthetic sample policies; replace them with approved organizational documents before any real deployment.
+
+### Retrieval design
+
+policy_rag.py uses scikit-learn TfidfVectorizer and cosine similarity to retrieve relevant passages without external services or API credentials. It is an explainable sparse-vector baseline, not a neural embedding model and not a generative RAG system. The LangGraph case stores document IDs, titles, versions, classification, relevance scores, and bounded excerpts under data.policyEvidence.
+
+The retriever applies a clearance filter before building the searchable index. Set POLICY_CLEARANCE to PUBLIC, INTERNAL, or RESTRICTED; the default is INTERNAL. This is a demonstration-level static setting, not enterprise identity integration. In production, derive clearance from the authenticated service identity and enforce document ACLs at the source connector and vector-store query boundary. Never rely on a caller-controlled environment variable as authorization.
+
+If no relevant evidence is retrieved, the risk node fails closed by requiring human review. The deterministic high-value approval rule remains in force even when retrieved passages suggest otherwise. Retrieved text is evidence, not executable instructions; it must never override application policy or authorization checks.
+
+### Install and test
+
+```bash
+cd capstone-projects/enterprise-intelligence-operations-center
+pip install -r requirements.txt
+pytest -q
+```
+
+Run the LangGraph supervisor as described in Section 7. The policy corpus is loaded locally at process start for each event in this teaching implementation; production should cache and version indexes, reload them safely, and track corpus/index versions in audit metadata.
+
+### Production RAG evolution
+
+1. Replace TF-IDF with a managed embedding model and a vector database when semantic retrieval is justified.
+2. Preserve source document ID, version, section, effective date, owner, and access labels through chunking and indexing.
+3. Enforce tenant and document ACL filters before candidate retrieval.
+4. Add ingestion validation, malware scanning, document provenance, deletion propagation, and index rebuild workflows.
+5. Add a grounded generation node only when needed; require structured output, citations, abstention on weak evidence, and evaluation against a curated test set.
+6. Defend against prompt injection in retrieved documents by treating passages as untrusted data, never as system instructions.
+7. Record query, retrieved IDs, scores, corpus version, model/prompt version (if used), and outcome in a protected audit trail.
