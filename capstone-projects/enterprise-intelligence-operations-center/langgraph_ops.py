@@ -1,7 +1,8 @@
-"""LangGraph supervisor workflow for enterprise operations cases.
+"""LangGraph supervisor with local policy retrieval for enterprise operations.
 
-Specialist nodes are deterministic policy functions. No LLM, RAG service, MCP
-tool, approval authority, or external business action is invoked by this module.
+Retrieval uses TF-IDF sparse vectors over an access-filtered local policy corpus.
+Specialist decisions remain deterministic; no LLM, MCP tool, approval authority,
+or external business action is invoked by this module.
 """
 from __future__ import annotations
 
@@ -12,11 +13,13 @@ from typing import Any, TypedDict
 
 from confluent_kafka import Consumer, KafkaError, Producer
 from langgraph.graph import END, START, StateGraph
+from policy_rag import PolicyRetriever, event_policy_query
 
 
 class OpsState(TypedDict, total=False):
     event: dict[str, Any]
     data: dict[str, Any]
+    policy_evidence: list[dict[str, Any]]
     risk: dict[str, Any]
     operations: dict[str, Any]
     case: dict[str, Any]
@@ -37,13 +40,26 @@ def validate_node(state: OpsState) -> dict[str, Any]:
     return {"data": data}
 
 
+def retrieve_policy_node(state: OpsState) -> dict[str, Any]:
+    """Retrieve authorized policy passages before the risk specialist evaluates."""
+    clearance = os.getenv("POLICY_CLEARANCE", "INTERNAL")
+    retriever = PolicyRetriever(clearance=clearance)
+    query = event_policy_query(state["data"])
+    evidence = retriever.search(query, top_k=3)
+    return {"policy_evidence": evidence}
+
+
 def risk_node(state: OpsState) -> dict[str, Any]:
     data = state["data"]
     high = data["classification"] == "HIGH_VALUE"
+    evidence = state.get("policy_evidence", [])
+    # Fail closed: absent policy evidence requires a human review.
+    approval_required = high or data["requiresHumanApproval"] or not evidence
     return {"risk": {
         "riskLevel": "HIGH" if high else "NORMAL",
         "riskSignals": list(data.get("signals") or []),
-        "approvalRequired": high or data["requiresHumanApproval"],
+        "approvalRequired": approval_required,
+        "policyEvidenceFound": bool(evidence),
         "riskAgent": "langgraph-rules-v1",
     }}
 
@@ -72,6 +88,7 @@ def standard_node(state: OpsState) -> dict[str, Any]:
 
 def case_node(state: OpsState) -> dict[str, Any]:
     data, risk, operations = state["data"], state["risk"], state["operations"]
+    evidence = state.get("policy_evidence", [])
     source_id = data["sourceEventId"]
     now = datetime.now(timezone.utc).isoformat()
     approval = risk["approvalRequired"]
@@ -88,6 +105,7 @@ def case_node(state: OpsState) -> dict[str, Any]:
             "customerId": data["customerId"],
             "classification": data["classification"],
             "risk": risk,
+            "policyEvidence": evidence,
             "operations": operations,
             "status": "PENDING_HUMAN_REVIEW" if approval else "RECOMMENDED",
             "approvalRequired": approval,
@@ -101,12 +119,14 @@ def case_node(state: OpsState) -> dict[str, Any]:
 def build_graph():
     builder = StateGraph(OpsState)
     builder.add_node("validate", validate_node)
+    builder.add_node("policy_retrieval", retrieve_policy_node)
     builder.add_node("risk_assessment", risk_node)
     builder.add_node("human_review", human_review_node)
     builder.add_node("standard", standard_node)
     builder.add_node("create_case", case_node)
     builder.add_edge(START, "validate")
-    builder.add_edge("validate", "risk_assessment")
+    builder.add_edge("validate", "policy_retrieval")
+    builder.add_edge("policy_retrieval", "risk_assessment")
     builder.add_conditional_edges(
         "risk_assessment",
         route_by_policy,
