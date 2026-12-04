@@ -464,3 +464,20 @@ The demo identity map is not authentication. Production requires verified signed
 The production deployment blueprint is in [kubernetes/agentic-platform](../../../kubernetes/agentic-platform/README.md), with the logical design in [production-agentic-platform.md](../../../docs/architecture/production-agentic-platform.md). It describes separate trust boundaries for event ingestion, stream processing, agent orchestration, authorized retrieval, human approval, and action execution. The Kubernetes examples include restricted namespace labels, non-root execution, read-only root filesystem, default-deny network policy, resource requests/limits, probes, a disruption budget, and CPU-based HPA.
 
 The manifests are templates, not a complete deployment. Replace the placeholder image digest, provide externally managed secrets, add narrowly scoped egress rules, and integrate cluster workload identity. PostgreSQL and Kafka are external managed dependencies in this reference design. The local SQLite examples have not been migrated by this phase. Review the [production validation checklist](production-validation-checklist.md) and attach test evidence for every release gate.
+
+
+## 15. Phase 14 — PostgreSQL persistence implementation
+
+The [PostgreSQL persistence lab](postgres/README.md) adds a relational schema and Python implementation alongside the SQLite demonstrations. It persists approval requests and decisions, simulated action requests, append-only action audit records, and transactional outbox messages. It uses row-level locks for approval/action decisions, database uniqueness for idempotency keys, and a PostgreSQL `PostgresSaver` helper for durable LangGraph checkpoints.
+
+Run from this directory with a disposable PostgreSQL database:
+
+```bash
+python -m pip install -r postgres/requirements.txt
+export DATABASE_URL='postgresql://user:password@localhost:5432/event_streaming_ai'
+python -c "from postgres_store import migrate; migrate()"
+export TEST_POSTGRES_DSN="$DATABASE_URL"
+pytest -q test_postgres_store.py
+```
+
+The integration tests are opt-in and have not been executed in the repository environment. The checkpointer helper is provided for graph compilation but the existing SQLite-based `langgraph_ops.py` process has not yet been switched to it. The identity map is synthetic; production must use verified IAM claims and a policy service. All action writes remain confined to a synthetic `demo_orders` table. See the lab README for outbox relay semantics and production controls.
