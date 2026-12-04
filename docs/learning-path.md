@@ -148,3 +148,8 @@ Study the [resilience lab](../capstone-projects/enterprise-intelligence-operatio
 ## Phase 20 — Enterprise security, zero trust and AI governance
 
 Review the [security guide](../security/README.md), then adapt the Kafka TLS/SASL and ACL examples to an isolated secured cluster. Review the PostgreSQL non-login roles and grants against the actual schema and all SQL paths before applying. Validate MCP authorization at the server boundary, treat events/documents/tool outputs as untrusted, and verify that agent output cannot bypass the separate action gateway. Complete all 12 security validation checks and record evidence. The local Compose environment remains an intentionally plaintext learning stack and is not a production security baseline.
+
+
+## Stage 7 — Data governance and privacy engineering
+
+Work through [governance/README.md](../governance/README.md). Review the classification model, validate the order-event JSON Schema, inspect the OpenLineage event, and run the [privacy engineering tests](../governance/privacy/README.md). Then review the [privacy rights workflow](../governance/privacy/rights-workflow.md) and migration 003. Map each control to your organisation's actual data inventory, approved retention schedule, privacy notices and legal requirements before deployment.
