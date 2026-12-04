@@ -51,3 +51,8 @@ The manifests use placeholder images and example settings. Kafka and PostgreSQL 
 ## Phase 17 observability
 
 See [observability/README.md](observability/README.md) for runtime instrumentation, Prometheus scrape configuration, alert rules, Grafana dashboard, and failure-injection exercises. The sample runtime exposes application metrics on port 9464 and can export OTLP traces. Add a Kafka exporter or managed Kafka metrics integration for consumer lag; the application metrics endpoint does not calculate broker offsets or group lag.
+
+
+## Phase 18 performance and scaling
+
+The [performance lab](../../capstone-projects/enterprise-intelligence-operations-center/performance/README.md) includes a configurable Kafka producer benchmark, test matrix, backpressure guidance, and [capacity planning](../../capstone-projects/enterprise-intelligence-operations-center/performance/CAPACITY-PLANNING.md). The [lag-aware HPA example](hpa-performance-example.yaml) is optional and requires a metrics adapter exposing the named consumer lag metric. The standard HPA remains CPU-based. Review the [recovery runbook](../../capstone-projects/enterprise-intelligence-operations-center/performance/RECOVERY-RUNBOOK.md) before production adaptation.
