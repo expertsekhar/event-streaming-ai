@@ -118,3 +118,8 @@ Study [the production agentic platform architecture](architecture/production-age
 ## Phase 14 — PostgreSQL production persistence
 
 Complete the [PostgreSQL persistence lab](../capstone-projects/enterprise-intelligence-operations-center/postgres/README.md). Apply the relational migration, create and decide an approval, execute a simulated allowlisted action, and inspect the outbox. Review the PostgreSQL-backed LangGraph `PostgresSaver` helper and compare its lifecycle with the local SQLite saver. Set `TEST_POSTGRES_DSN` to a disposable PostgreSQL database to enable the integration tests. These tests have not been run in the repository environment; do not treat the presence of the code as runtime validation. The sample identity map remains synthetic, and the action updates only a demo order table.
+
+
+## Phase 15 — Reliable PostgreSQL-to-Kafka outbox relay
+
+Complete the [outbox relay lab](../capstone-projects/enterprise-intelligence-operations-center/postgres/relay-README.md). Apply migration 002, start one or more relay workers, inspect leased claims, simulate a broker failure, and review retry/dead-letter state. Use the PostgreSQL inbox helper to deduplicate consumer events in the same transaction as their business update. The relay is at-least-once across PostgreSQL and Kafka; broker acknowledgement followed by a relay crash can still cause a duplicate. Integration tests are opt-in and have not been run in the repository environment.
