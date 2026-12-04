@@ -93,3 +93,8 @@ Run the LangGraph implementation in `capstone-projects/enterprise-intelligence-o
 ## Policy retrieval and evidence-grounded operations
 
 Explore capstone-projects/enterprise-intelligence-operations-center/policy_rag.py and the policy-knowledge corpus. Run the PolicyRetriever tests, then inspect policyEvidence in LangGraph case events. The teaching implementation uses TF-IDF sparse-vector ranking, applies a static document-clearance filter before indexing, and routes cases to human review when no relevant evidence is found. It does not generate answers with an LLM or replace production identity-based document authorization. The next section adds a local stdio MCP server with read-only order/customer lookup, operations status, and policy search tools; LangGraph selects an allowlisted subset and includes results in the case event.
+
+
+## Human approval and durable audit milestone
+
+In \`capstone-projects/enterprise-intelligence-operations-center\`, use \`approval_service.py\` to create a case approval request, record an authorized demo decision, inspect status, and publish the durable outbox to \`enterprise.ops.approvals\`. Run \`pytest -q test_approval_service.py\`. The local identity map is synthetic; SQLite is a teaching audit store; Kafka delivery is at-least-once; and approval does not execute a business action or resume the current non-persistent LangGraph graph.
