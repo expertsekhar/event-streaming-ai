@@ -57,3 +57,8 @@ The MCP demo exposes read-only synthetic lookups. Keep this boundary: allowlist 
 ## Deployment warning
 
 The existing local Docker Compose lab deliberately uses plaintext Kafka and demo credentials for learning. It remains a local-only setup. These templates do not silently alter it. Do not expose that compose stack to untrusted networks or reuse its credentials in a real environment.
+
+
+## Phase 24 — Agent runtime hardening
+
+The [Phase 24 validation runbook](phase-24-validation.md) adds a deterministic [agent/MCP tool authorization gateway](agent-tool-gateway/README.md), adversarial policy tests and Kubernetes restricted-workload/network-policy examples. It complements rather than replaces the Phase 20 baseline. The gateway expects a principal constructed by trusted identity middleware; it does not verify JWT signatures or connect to a live MCP server. Treat all controls as templates requiring environment-specific validation.
