@@ -70,6 +70,7 @@ def main() -> None:
     brokers = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
     input_topic = os.getenv("KAFKA_INPUT_TOPIC", "orders.events")
     output_topic = os.getenv("KAFKA_OUTPUT_TOPIC", "ai.order.intelligence")
+    dlq_topic = os.getenv("KAFKA_DLQ_TOPIC", "ai.order.intelligence.dlq")
     group_id = os.getenv("KAFKA_GROUP_ID", "event-streaming-ai-intelligence-v1")
     threshold = Decimal(os.getenv("HIGH_VALUE_THRESHOLD", "10000"))
 
@@ -104,9 +105,26 @@ def main() -> None:
                 event = json.loads(message.value().decode("utf-8"))
                 intelligence = classify_order(event, threshold)
             except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-                # Do not commit a poison record silently. Operational handling is
-                # deliberately explicit; route to a DLQ in the next exercise.
-                print(f"INVALID EVENT; source offset not committed: {exc}")
+                # Publish poison records to a DLQ before committing the source offset.
+                # If the DLQ publish fails, leave the source record uncommitted.
+                delivered = {"ok": False, "error": None}
+
+                def on_dlq_delivery(error, _message):
+                    delivered["ok"] = error is None
+                    delivered["error"] = str(error) if error else None
+
+                producer.produce(
+                    dlq_topic,
+                    key=message.key(),
+                    value=message.value(),
+                    headers={"failureReason": str(exc)},
+                    on_delivery=on_dlq_delivery,
+                )
+                remaining = producer.flush(10)
+                if remaining or not delivered["ok"]:
+                    raise RuntimeError("DLQ delivery failed: " + str(delivered["error"]))
+                consumer.commit(message=message, asynchronous=False)
+                print(f"ROUTED INVALID EVENT to {dlq_topic}: {exc}")
                 continue
 
             delivered = {"ok": False, "error": None}
