@@ -59,9 +59,9 @@ def tracer():
 
 
 @contextmanager
-def span(name: str, attributes: dict | None = None) -> Iterator[object]:
+def span(name: str, attributes: dict | None = None, context=None) -> Iterator[object]:
     """Create a span; attributes must not contain payloads, secrets, or PII."""
-    with tracer().start_as_current_span(name) as current:
+    with tracer().start_as_current_span(name, context=context) as current:
         if attributes:
             for key, value in attributes.items():
                 if isinstance(value, (str, bool, int, float)):
