@@ -73,6 +73,7 @@ cd event-streaming-ai
 - [Kafka reliability engineering](kafka/python/reliability-lab/README.md) — partitioning, consumer groups, retries, dead-letter routing, and idempotency.
 - [Kafka Streams order analytics](kafka/streams/README.md) — Java 17 windowed customer order counts and revenue.
 - [PostgreSQL + Debezium CDC](debezium-cdc/README.md) — capture inserts, updates, and deletes through Kafka Connect.
+- [Apache Flink order intelligence](flink/orders/README.md) — event-time windows, watermarks, customer aggregates, and high-value order alerts.
 
 ## Book alignment
 
