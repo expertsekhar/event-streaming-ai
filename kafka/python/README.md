@@ -79,6 +79,17 @@ python -m event_app.producer --count 5
 
 The producer reports broker acknowledgements. The consumer prints the event envelope, topic, partition, offset, and key.
 
+## Representative output
+
+Producer output will resemble the following (partition and offset values depend on the local broker state):
+
+```text
+DELIVERED topic=orders.events partition=1 offset=0 key=ORD-...-001
+DELIVERED topic=orders.events partition=2 offset=0 key=ORD-...-002
+```
+
+The consumer prints a JSON record containing the Kafka metadata and the decoded event envelope. UUIDs, timestamps, partitions, offsets, and generated order identifiers will differ on each run.
+
 ## Configuration
 
 The application defaults to:
