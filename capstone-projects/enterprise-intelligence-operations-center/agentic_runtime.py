@@ -13,6 +13,13 @@ from typing import Any
 
 from confluent_kafka import Consumer, KafkaError, Producer
 from langgraph_ops import build_graph, start_event, resume_event, thread_config
+from observability import (
+    EVENTS, PUBLISHES, WORKFLOW_SECONDS, APPROVAL_WAITING, ACTION_REQUESTS,
+    DLQ_EVENTS, PROCESSING_ERRORS, start_metrics, configure_tracing, span,
+    inject_trace_headers, extract_trace_context,
+)
+from time import perf_counter
+
 from postgres_store import (
     DATABASE_URL, execute_simulated_action, postgres_langgraph_checkpointer,
     get_approval_event_id, PersistenceError,
@@ -42,15 +49,19 @@ def publish(producer: Producer, topic: str, key: str, payload: dict[str, Any]) -
         outcome["delivered"] = error is None
         outcome["error"] = str(error) if error else None
 
+    category = "pending" if "pending" in topic else ("dlq" if "dlq" in topic else "cases")
     producer.produce(
         topic,
         key=key.encode("utf-8"),
         value=json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"),
         on_delivery=callback,
+        headers=inject_trace_headers(),
     )
     remaining = producer.flush(30)
     if remaining or not outcome["delivered"]:
+        PUBLISHES.labels(category, "error").inc()
         raise RuntimeError(outcome["error"] or f"{remaining} Kafka message(s) remain undelivered")
+    PUBLISHES.labels(category, "success").inc()
 
 
 def make_consumer(group_id: str, topic: str) -> Consumer:
@@ -82,6 +93,8 @@ def dlq_record(msg, error: Exception) -> dict[str, Any]:
 
 
 def run_event_consumer() -> None:
+    start_metrics()
+    configure_tracing()
     consumer = make_consumer(os.getenv("KAFKA_EVENT_GROUP_ID", "agentic-runtime-events-v1"), INPUT_TOPIC)
     producer = kafka_producer()
     with postgres_langgraph_checkpointer() as checkpointer:
@@ -98,7 +111,11 @@ def run_event_consumer() -> None:
                     raise RuntimeError(str(msg.error()))
                 try:
                     event = json.loads(msg.value().decode("utf-8"))
-                    result = start_event(graph, event)
+                    started = perf_counter()
+                    with span("agentic.process_event", {"messaging.destination.name": INPUT_TOPIC}, context=extract_trace_context(msg.headers())):
+                        result = start_event(graph, event)
+                    WORKFLOW_SECONDS.labels("event").observe(perf_counter() - started)
+                    EVENTS.labels("event", "success").inc()
                     if "__interrupt__" in result:
                         request = result["__interrupt__"][0].value
                         payload = {
@@ -109,10 +126,14 @@ def run_event_consumer() -> None:
                             "data": request,
                         }
                         destination, key = PENDING_TOPIC, request["caseId"]
+                        APPROVAL_WAITING.inc()
                     else:
                         payload = result["case"]
                         destination, key = CASE_TOPIC, payload["data"]["caseId"]
                 except Exception as exc:
+                    PROCESSING_ERRORS.labels("event").inc()
+                    EVENTS.labels("event", "error").inc()
+                    DLQ_EVENTS.labels("event").inc()
                     payload = dlq_record(msg, exc)
                     destination, key = DLQ_TOPIC, payload["id"]
                 publish(producer, destination, key, payload)
@@ -127,6 +148,8 @@ def run_event_consumer() -> None:
 
 
 def run_approval_consumer() -> None:
+    start_metrics()
+    configure_tracing()
     consumer = make_consumer(
         os.getenv("KAFKA_APPROVAL_GROUP_ID", "agentic-runtime-approvals-v1"),
         APPROVAL_TOPIC,
@@ -155,10 +178,18 @@ def run_approval_consumer() -> None:
                         raise ValueError("approval actor/role claims are missing")
                     if data.get("actionExecuted") is not False:
                         raise ValueError("approval event violates actionExecuted=false invariant")
-                    case = resume_event(graph, event)
+                    started = perf_counter()
+                    with span("agentic.resume_approval", {"messaging.destination.name": APPROVAL_TOPIC}, context=extract_trace_context(msg.headers())):
+                        case = resume_event(graph, event)
+                    WORKFLOW_SECONDS.labels("approval_resume").observe(perf_counter() - started)
+                    EVENTS.labels("approval_resume", "success").inc()
+                    APPROVAL_WAITING.dec()
                     payload = case
                     destination, key = CASE_TOPIC, case["data"]["caseId"]
                 except Exception as exc:
+                    PROCESSING_ERRORS.labels("approval_resume").inc()
+                    EVENTS.labels("approval_resume", "error").inc()
+                    DLQ_EVENTS.labels("approval_resume").inc()
                     payload = dlq_record(msg, exc)
                     destination, key = DLQ_TOPIC, payload["id"]
                 publish(producer, destination, key, payload)
@@ -172,6 +203,8 @@ def run_approval_consumer() -> None:
 
 
 def execute_action(args) -> dict[str, Any]:
+    configure_tracing()
+    started = perf_counter()
     approval_event_id = get_approval_event_id(args.case_id)
     # Require the durable graph thread to have completed its human-review node.
     with postgres_langgraph_checkpointer() as checkpointer:
@@ -185,14 +218,23 @@ def execute_action(args) -> dict[str, Any]:
         decision = case.get("data", {}).get("approvalDecision") or {}
         if decision.get("approvalEventId") != approval_event_id:
             raise PersistenceError("Workflow checkpoint approval does not match persisted approval")
-    return execute_simulated_action(
-        approval_event_id=approval_event_id,
-        case_id=args.case_id,
-        order_id=args.order_id,
-        action=args.action,
-        requested_by=args.requested_by,
-        idempotency_key=args.idempotency_key,
-    )
+    try:
+        with span("agentic.execute_simulated_action", {"action.name": args.action}):
+            result = execute_simulated_action(
+                approval_event_id=approval_event_id,
+                case_id=args.case_id,
+                order_id=args.order_id,
+                action=args.action,
+                requested_by=args.requested_by,
+                idempotency_key=args.idempotency_key,
+            )
+        ACTION_REQUESTS.labels("success").inc()
+        return result
+    except Exception:
+        ACTION_REQUESTS.labels("error").inc()
+        raise
+    finally:
+        WORKFLOW_SECONDS.labels("action").observe(perf_counter() - started)
 
 
 def main() -> None:
