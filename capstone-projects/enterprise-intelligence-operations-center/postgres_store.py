@@ -285,3 +285,18 @@ def postgres_langgraph_checkpointer(dsn: str | None = None) -> Iterator[Any]:
     with PostgresSaver.from_conn_string(target) as saver:
         saver.setup()
         yield saver
+
+
+def get_approval_event_id(case_id: str, dsn: str | None = None) -> str:
+    """Return the persisted approval decision event ID for an approved case."""
+    with connect(dsn) as conn:
+        row = conn.execute(
+            """SELECT event_id,decision FROM approval_decisions
+               WHERE case_id=%s""",
+            (case_id,),
+        ).fetchone()
+        if row is None:
+            raise PersistenceError("No approval decision exists for this case")
+        if row["decision"] != "APPROVED":
+            raise PersistenceError("The case does not have an approved decision")
+        return str(row["event_id"])
