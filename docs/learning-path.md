@@ -158,3 +158,8 @@ Work through [governance/README.md](../governance/README.md). Review the classif
 ## Stage 8 — Enterprise AI governance and ModelOps
 
 Complete [ai-governance/README.md](../ai-governance/README.md). Review the model registry, prompt asset, model card and risk policy. Run the deterministic evaluation and governance tests. Practise a failed release gate, missing approval and rollback-target check. Map the sample metrics to production telemetry and establish risk-owner thresholds before deployment. No external model is called by these examples.
+
+
+## Stage 9 — Enterprise AI Control Tower
+
+Run the [Control Tower reference UI](../control-tower/README.md) and inspect the data contract and sample fixture. Trace each dashboard domain back to its source of truth: Prometheus for application metrics, Kafka exporters for consumer lag, PostgreSQL for durable approval/outbox state, the governed catalogue for data lineage, the AI registry/evaluation service for model lifecycle, and provider invoices for reconciled FinOps. Keep the fixture labelled synthetic; implement authenticated read-only adapters and source freshness before using operational data. Import the [Grafana control-tower dashboard](../kubernetes/agentic-platform/observability/control-tower-dashboard.json) only after configuring the Prometheus data source.
