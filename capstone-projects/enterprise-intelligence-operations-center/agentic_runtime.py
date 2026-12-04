@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from confluent_kafka import Consumer, KafkaError, Producer
-from langgraph_ops import build_graph, start_event, resume_event
+from langgraph_ops import build_graph, start_event, resume_event, thread_config
 from postgres_store import (
     DATABASE_URL, execute_simulated_action, postgres_langgraph_checkpointer,
     get_approval_event_id, PersistenceError,
@@ -173,6 +173,18 @@ def run_approval_consumer() -> None:
 
 def execute_action(args) -> dict[str, Any]:
     approval_event_id = get_approval_event_id(args.case_id)
+    # Require the durable graph thread to have completed its human-review node.
+    with postgres_langgraph_checkpointer() as checkpointer:
+        graph = build_graph(checkpointer=checkpointer)
+        snapshot = graph.get_state(thread_config(args.case_id))
+        if not snapshot or snapshot.next:
+            raise PersistenceError("Workflow is not complete; approval resume must finish first")
+        case = snapshot.values.get("case")
+        if not isinstance(case, dict) or case.get("data", {}).get("status") != "APPROVED_FOR_NEXT_STAGE":
+            raise PersistenceError("Workflow case is not approved for the next stage")
+        decision = case.get("data", {}).get("approvalDecision") or {}
+        if decision.get("approvalEventId") != approval_event_id:
+            raise PersistenceError("Workflow checkpoint approval does not match persisted approval")
     return execute_simulated_action(
         approval_event_id=approval_event_id,
         case_id=args.case_id,
