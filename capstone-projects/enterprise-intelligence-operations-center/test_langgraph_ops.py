@@ -31,6 +31,9 @@ def test_standard_event_routes_to_standard_queue(graph):
     assert case["data"]["actionExecuted"] is False
     assert case["data"]["policyEvidence"]
     assert case["data"]["risk"]["policyEvidenceFound"] is True
+    assert {item["tool"] for item in case["data"]["mcpToolResults"]} == {
+        "lookup_order", "get_operations_status", "search_policy"
+    }
 
 
 def test_high_value_event_routes_to_human_review(graph):
