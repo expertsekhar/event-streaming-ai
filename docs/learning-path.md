@@ -173,3 +173,8 @@ Review [the Phase 24 security runbook](../security/phase-24-validation.md), run 
 ## Phase 25 — Unified deployment and CI/CD
 
 Follow the [local platform deployment guide](../docker/enterprise-platform/README.md). Start Kafka/PostgreSQL, apply the ordered SQL migrations, initialize topics, then optionally build and run the two integrated consumers. Inspect the GitHub Actions workflow and production readiness scorecard. This lab validates a single-node local composition only; it does not prove production HA, security, scale or external-system integration.
+
+
+## Phase 26 — End-to-end testing and release engineering
+
+Run the [PostgreSQL-backed end-to-end test](../capstone-projects/enterprise-intelligence-operations-center/integration/README.md) against a disposable database. It validates the durable approval/action/outbox chain using synthetic orders and simulated actions. The CI workflow also validates Docker Compose and builds the runtime image. Use the [release checklist](../release/README.md) and [validation record](../release/PHASE-26-VALIDATION.md) to capture Kafka broker integration, duplicate replay, performance, failure recovery, SBOM, vulnerability and release evidence. A skipped database test is not a pass.
