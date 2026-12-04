@@ -1,0 +1,27 @@
+version: 1
+risk_tiers:
+  LOW:
+    examples: [internal summarisation, non-consequential drafting]
+    required_controls: [named_owner, asset_inventory, basic_evaluation, logging_review]
+    approvals: [service_owner]
+  MEDIUM:
+    examples: [internal recommendations, analyst decision support]
+    required_controls: [all_low, privacy_review, security_review, adversarial_tests, human_feedback, rollback_plan]
+    approvals: [service_owner, domain_owner]
+  HIGH:
+    examples: [credit_or_fraud_recommendations, operational prioritisation, agents with workflow tools]
+    required_controls: [all_medium, independent_model_risk_review, human_oversight, tool_allowlist, action_gateway, monitored_canary, incident_runbook]
+    approvals: [service_owner, domain_owner, risk_owner, security_owner]
+  CRITICAL:
+    examples: [safety-critical control, autonomous irreversible high-impact decisions]
+    required_controls: [all_high, formal_safety_case, legal_compliance_review, independent_validation, explicit_executive_acceptance]
+    approvals: [service_owner, domain_owner, risk_owner, security_owner, executive_risk_committee]
+promotion_rules:
+  require_evaluation_pass: true
+  require_immutable_version: true
+  require_evidence_references: true
+  require_distinct_approvers_for_high_and_critical: true
+  prohibit_self_approval: true
+  require_rollback_target: true
+  canary_required_for: [MEDIUM, HIGH, CRITICAL]
+  production_alias_must_reference_exact_version: true
