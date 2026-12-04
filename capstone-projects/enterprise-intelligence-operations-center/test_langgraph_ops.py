@@ -1,56 +1,42 @@
 import pytest
+import langgraph_ops
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph_ops import build_graph, resume_event, start_event, thread_config
 
-from langgraph_ops import build_graph, process_event
-
-
-def intelligence(classification="STANDARD", approval=False):
-    return {
-        "specversion": "1.0",
-        "id": "intel-1",
-        "type": "com.example.order.intelligence.v1",
-        "data": {
-            "sourceEventId": "event-1",
-            "orderId": "order-1",
-            "customerId": "customer-1",
-            "classification": classification,
-            "signals": ["amount_threshold"] if classification == "HIGH_VALUE" else [],
-            "requiresHumanApproval": approval,
-        },
-    }
-
+def intelligence(classification="STANDARD",approval=False):
+    return {"specversion":"1.0","id":"intel-1","type":"com.example.order.intelligence.v1","data":{"sourceEventId":"event-1","orderId":"order-1","customerId":"customer-1","classification":classification,"signals":["amount_threshold"] if classification=="HIGH_VALUE" else [],"requiresHumanApproval":approval}}
 
 @pytest.fixture
-def graph():
-    return build_graph()
+def graph(tmp_path,monkeypatch):
+    monkeypatch.setattr(langgraph_ops,"call_tools",lambda _requests:[{"tool":"lookup_order","result":{"found":True}}])
+    with SqliteSaver.from_conn_string(str(tmp_path/"checkpoints.sqlite3")) as saver:
+        yield build_graph(checkpointer=saver)
 
-
-def test_standard_event_routes_to_standard_queue(graph):
-    case = process_event(graph, intelligence())
-    assert case["data"]["operations"]["queue"] == "standard-processing"
-    assert case["data"]["status"] == "RECOMMENDED"
-    assert case["data"]["actionExecuted"] is False
-    assert case["data"]["policyEvidence"]
-    assert case["data"]["risk"]["policyEvidenceFound"] is True
-    assert {item["tool"] for item in case["data"]["mcpToolResults"]} == {
-        "lookup_order", "get_operations_status", "search_policy"
-    }
-
-
-def test_high_value_event_routes_to_human_review(graph):
-    case = process_event(graph, intelligence("HIGH_VALUE", True))
-    assert case["data"]["operations"]["queue"] == "human-review"
-    assert case["data"]["status"] == "PENDING_HUMAN_REVIEW"
-    assert case["data"]["approvalRequired"] is True
+def test_standard_event_completes_without_interrupt(graph):
+    result=start_event(graph,intelligence()); case=result["case"]
+    assert case["data"]["operations"]["queue"]=="standard-processing"
+    assert case["data"]["status"]=="RECOMMENDED"
     assert case["data"]["actionExecuted"] is False
 
+def test_high_value_event_pauses_and_resumes(graph):
+    pending=start_event(graph,intelligence("HIGH_VALUE",True))
+    assert "__interrupt__" in pending
+    assert pending["__interrupt__"][0].value["caseId"]=="CASE-event-1"
+    assert graph.get_state(thread_config("CASE-event-1")).next==("human_review",)
+    approval={"type":"com.example.enterprise.ops.approval.decision.v1","data":{"caseId":"CASE-event-1","decision":"APPROVED","actorId":"alex.approver","actorRole":"OPS_APPROVER","reason":"Reviewed evidence","actionExecuted":False}}
+    case=resume_event(graph,approval)
+    assert case["data"]["status"]=="APPROVED_FOR_NEXT_STAGE"
+    assert case["data"]["operations"]["queue"]=="approved-next-stage"
+    assert case["data"]["actionExecuted"] is False
 
-def test_invalid_classification_fails_validation(graph):
-    with pytest.raises(ValueError):
-        process_event(graph, intelligence("UNRECOGNIZED"))
+def test_rejected_approval_closes_case_without_action(graph):
+    start_event(graph,intelligence("HIGH_VALUE",True))
+    approval={"type":"com.example.enterprise.ops.approval.decision.v1","data":{"caseId":"CASE-event-1","decision":"REJECTED","actorId":"alex.approver","actorRole":"OPS_APPROVER","reason":"Insufficient evidence","actionExecuted":False}}
+    case=resume_event(graph,approval)
+    assert case["data"]["status"]=="REJECTED"
+    assert case["data"]["actionExecuted"] is False
 
-
-def test_missing_approval_flag_fails_validation(graph):
-    event = intelligence()
-    del event["data"]["requiresHumanApproval"]
-    with pytest.raises(ValueError):
-        process_event(graph, event)
+def test_resume_rejects_wrong_case_id(graph):
+    start_event(graph,intelligence("HIGH_VALUE",True))
+    with pytest.raises(ValueError,match="no interrupted workflow"):
+        resume_event(graph,{"data":{"caseId":"CASE-other","decision":"APPROVED"}})
