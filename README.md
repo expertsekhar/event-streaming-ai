@@ -67,6 +67,11 @@ cd event-streaming-ai
 4. Run each lab using its README and verify the stated expected output.
 5. Complete a capstone to connect the patterns into a coherent platform.
 
+## Runnable Kafka labs
+
+- [Kafka producer and consumer with Python](kafka/python/README.md)
+- [Kafka reliability engineering](kafka/python/reliability-lab/README.md) — partitioning, consumer groups, retries, dead-letter routing, and idempotency.
+
 ## Book alignment
 
 The repository follows the book's 25-chapter structure. The mapping is maintained in [docs/book-alignment.md](docs/book-alignment.md). A module may support more than one chapter, and some chapters may share common infrastructure.
