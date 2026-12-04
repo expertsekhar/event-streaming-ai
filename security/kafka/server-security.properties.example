@@ -15,13 +15,15 @@ ssl.key.password=${KAFKA_KEY_PASSWORD}
 ssl.truststore.location=/run/secrets/kafka/broker.truststore.p12
 ssl.truststore.type=PKCS12
 ssl.truststore.password=${KAFKA_TRUSTSTORE_PASSWORD}
-ssl.client.auth=required
+listener.name.internal.ssl.client.auth=required
+listener.name.controller.ssl.client.auth=required
+listener.name.client.ssl.client.auth=none
 
 # Client authentication on SASL_SSL. Provision SCRAM credentials out of band.
 sasl.enabled.mechanisms=SCRAM-SHA-512
-sasl.mechanism.inter.broker.protocol=PLAIN
-# For a SCRAM inter-broker identity, configure a supported JAAS login module
-# and use the same SCRAM mechanism; do not copy this template unchanged.
+# Inter-broker traffic uses the INTERNAL SSL listener in this example; no SASL
+# inter-broker mechanism is configured. If you change it to SASL_SSL, configure
+# a dedicated broker principal and the matching SASL mechanism on every node.
 authorizer.class.name=org.apache.kafka.metadata.authorizer.StandardAuthorizer
 allow.everyone.if.no.acl.found=false
 super.users=User:cluster-admin
