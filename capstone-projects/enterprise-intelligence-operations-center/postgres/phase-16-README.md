@@ -53,13 +53,11 @@ Terminal 2 — consume approval decisions and resume the saved graph:
 python agentic_runtime.py consume-approvals
 ```
 
-Create the approval request using the case/order IDs in the pending-approval notification, record a decision with the PostgreSQL service, and publish the approval outbox:
+Create the approval request using the case/order IDs in the pending-approval notification, record a decision with the PostgreSQL service CLI, and publish the approval outbox:
 
 ```python
-from postgres_store import create_approval_request, decide_approval
-create_approval_request("CASE-event-123", "order-demo-001")
-decide_approval("CASE-event-123", "alex.approver", "OPS_APPROVER",
-                "APPROVED", "Reviewed evidence and policy requirements")
+python postgres_approval_cli.py request --case-id CASE-event-123 --order-id order-demo-001
+python postgres_approval_cli.py decide --case-id CASE-event-123 --actor alex.approver --role OPS_APPROVER --decision APPROVED --reason "Reviewed evidence and policy requirements"
 ```
 
 Run `python outbox_relay.py` in another terminal to publish committed approval and action outbox events. The approval consumer resumes the graph and emits an updated case. The current approval service function returns the event; the outbox relay publishes it after the transaction commits.
