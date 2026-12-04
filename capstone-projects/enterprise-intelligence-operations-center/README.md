@@ -318,3 +318,62 @@ The standalone command uses stdio and will wait for an MCP client; it is not an 
 7. The current synchronous bridge starts a short-lived stdio server session for each event. This is simple for a lab; production should use managed lifecycle, connection reuse where supported, cancellation, backpressure, and bounded concurrency.
 
 The MCP fixtures intentionally return no real customer data. The MCP tool integration is a local demonstration, not a connection to ERP, CRM, SAP, or any external enterprise system.
+
+
+## 11. Human approval and durable audit service
+
+The approval milestone adds a separate service boundary for human decisions. It records an approval request, validates a demo actor against the required role, persists exactly one decision per case, writes an append-only audit row, and inserts a Kafka event into a transactional SQLite outbox.
+
+### Approval event contract
+
+- Topic: \`enterprise.ops.approvals\`
+- Schema: [schemas/approval-decision-v1.schema.json](schemas/approval-decision-v1.schema.json)
+- Decision values: \`APPROVED\` or \`REJECTED\`
+- Required metadata: case, order, request, actor, role, reason, decision timestamp
+- Safety invariant: \`actionExecuted=false\`
+
+### Run locally
+
+From this directory:
+
+\`\`\`bash
+pip install -r requirements.txt
+python approval_service.py request --case-id CASE-demo-001 --order-id order-demo-001 --role OPS_APPROVER
+python approval_service.py decide --case-id CASE-demo-001 --actor alex.approver --decision APPROVED --reason "Reviewed evidence and policy requirements"
+python approval_service.py status --case-id CASE-demo-001
+\`\`\`
+
+The SQLite database defaults to \`data/approval-audit.sqlite3\`; set \`APPROVAL_DB\` to use another path. The audit table has database triggers that reject updates and deletes. The unique case constraint prevents a second decision. Repeating the exact same actor/decision/reason returns the original event; a conflicting decision is rejected.
+
+### Publish the outbox
+
+Create the topic once:
+
+\`\`\`bash
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic enterprise.ops.approvals --partitions 3 --replication-factor 1
+\`\`\`
+
+Then publish committed outbox rows:
+
+\`\`\`bash
+python approval_service.py publish-outbox
+\`\`\`
+
+The service marks an outbox row published only after Kafka acknowledges delivery. A crash after Kafka accepts an event but before the local row is marked can cause a duplicate publish; consumers must deduplicate by event \`id\`. Kafka delivery and the local SQLite transaction are not one distributed transaction.
+
+### Authorization and recovery boundaries
+
+1. \`DEMO_IDENTITIES\` is a synthetic local identity-to-role map for exercises only. It is not authentication, production IAM, or a secure identity boundary.
+2. The caller supplies an actor ID in this demo. A production service must derive identity from a verified token or mTLS workload/user identity, then re-check role and resource-level authorization server-side.
+3. SQLite demonstrates local transactional persistence and append-only triggers, not tamper-proof or regulatory-grade audit. Production should use a managed database, restricted write identities, immutable/WORM archival, backups, retention controls, and monitored audit access.
+4. The outbox makes the database-to-Kafka handoff recoverable, but delivery remains at-least-once. Deduplicate downstream by event ID and case ID.
+5. Approval records a decision only. It does not resume the LangGraph thread, mutate the case event, or execute an order/payment/fulfilment action. The next integration step is a trusted consumer that correlates the approval event to the pending case and resumes a durable workflow after re-authentication and policy re-evaluation.
+6. This milestone does not claim durable LangGraph interrupt/checkpointer support. The existing graph remains non-persistent; approval is durably recorded independently in SQLite.
+
+### Tests
+
+\`\`\`bash
+pytest -q test_approval_service.py
+\`\`\`
+
+The tests cover request idempotency, authorized and unauthorized decisions, duplicate/conflicting decisions, required reasons, and append-only audit enforcement.
