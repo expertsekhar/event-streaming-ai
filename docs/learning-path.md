@@ -168,3 +168,8 @@ Run the [Control Tower reference UI](../control-tower/README.md) and inspect the
 ## Phase 24 — Zero-trust security and AI agent hardening
 
 Review [the Phase 24 security runbook](../security/phase-24-validation.md), run the [agent tool gateway policy tests](../security/agent-tool-gateway/README.md), and inspect the restricted [Kubernetes workload](../kubernetes/agentic-platform/secure-workload-template.yaml) and [network policy](../kubernetes/agentic-platform/agent-tool-gateway-network-policy.yaml). Then validate Kafka ACLs and PostgreSQL effective grants in an isolated environment. The policy module expects claims from verified identity middleware; it is not an OIDC verifier, MCP server, or production authorization service. Complete the runbook's negative tests and retain evidence before deployment.
+
+
+## Phase 25 — Unified deployment and CI/CD
+
+Follow the [local platform deployment guide](../docker/enterprise-platform/README.md). Start Kafka/PostgreSQL, apply the ordered SQL migrations, initialize topics, then optionally build and run the two integrated consumers. Inspect the GitHub Actions workflow and production readiness scorecard. This lab validates a single-node local composition only; it does not prove production HA, security, scale or external-system integration.
