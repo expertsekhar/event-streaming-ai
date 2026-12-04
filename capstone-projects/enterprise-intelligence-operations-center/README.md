@@ -511,3 +511,8 @@ Install `observability-requirements.txt` and see the [observability guide](../..
 ## 19. Phase 18 — Performance engineering and high availability
 
 Run the [Kafka load-test lab](performance/README.md) against an isolated test topic. Record producer acknowledgement throughput and latency together with broker, consumer-lag, PostgreSQL, and workflow metrics. Use the [capacity planning worksheet](performance/CAPACITY-PLANNING.md), [PostgreSQL pooler guidance](postgres/POOLING.md), and [recovery runbook](performance/RECOVERY-RUNBOOK.md). The optional Kubernetes [lag-aware HPA](../../../kubernetes/agentic-platform/hpa-performance-example.yaml) requires a configured external metrics adapter. The integrated consumer currently processes one record at a time and flushes each output synchronously; this is intentionally conservative and not a high-throughput implementation.
+
+
+## 20. Phase 19 — Advanced reliability and enterprise resilience
+
+See [resilience lab](resilience/README.md) for retry/circuit breaker/bulkhead/rate limiter examples, explicit DLQ redrive, and a controlled chaos exercise matrix. Run `pytest -q test_resilience.py` from this directory. Redrive is dry-run by default; replay only after manual review and prefer a dedicated replay topic. These patterns are educational examples, not production-certified controls.
