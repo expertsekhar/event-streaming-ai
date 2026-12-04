@@ -129,7 +129,8 @@ def test_postgres_outbox_acknowledgement_and_duplicate_consumer_inbox():
                         (event_id,),
                     )
                     applied += 1
-                consumer.commit(message=message, asynchronous=False)
+            # Commit the Kafka offset only after the PostgreSQL transaction commits.
+            consumer.commit(message=message, asynchronous=False)
         assert applied == 1
         with psycopg.connect(DSN) as db:
             row = db.execute(
