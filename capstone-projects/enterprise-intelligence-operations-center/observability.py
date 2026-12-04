@@ -9,7 +9,7 @@ import os
 from contextlib import contextmanager
 from typing import Iterator
 
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from prometheus_client import Counter, Histogram, start_http_server
 
 SERVICE_NAME = os.getenv("OTEL_SERVICE_NAME", "enterprise-agentic-runtime")
 METRICS_PORT = int(os.getenv("METRICS_PORT", "9464"))
@@ -20,7 +20,7 @@ WORKFLOW_SECONDS = Histogram(
     "agentic_workflow_duration_seconds", "Workflow execution duration",
     ["workflow"], buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60),
 )
-APPROVAL_WAITING = Gauge("agentic_approval_waiting", "Current approval-waiting workflow operations")
+APPROVAL_REQUESTS = Counter("agentic_approval_requests_total", "Approval requests emitted by the event workflow")
 ACTION_REQUESTS = Counter("agentic_action_requests_total", "Simulated action gateway requests", ["outcome"])
 DLQ_EVENTS = Counter("agentic_dead_letter_total", "Events routed to the dead-letter topic", ["stage"])
 PROCESSING_ERRORS = Counter("agentic_processing_errors_total", "Workflow processing failures", ["stage"])
