@@ -143,3 +143,8 @@ See [ai-governance/README.md](ai-governance/README.md) for model/agent inventory
 ## Phase 23 — Enterprise AI Control Tower
 
 Open the [Enterprise AI Control Tower](control-tower/README.md) for the read-only reference UI, synthetic dashboard fixture, versioned data contract, and Grafana operations dashboard. Run `python -m http.server 8000` from the repository root and visit `http://localhost:8000/control-tower/`. The UI is explicitly marked DEMO; it is not connected to production telemetry, data stores, model providers or billing APIs.
+
+
+## Phase 24 — Zero-trust security and agent runtime hardening
+
+See [security/phase-24-validation.md](security/phase-24-validation.md) and [the agent tool gateway](security/agent-tool-gateway/README.md). This phase adds a deterministic read-only tool allowlist, verified-principal contract, argument validation, adversarial policy tests, a restricted Kubernetes workload template and a supervisor-only NetworkPolicy. It complements the Phase 20 Kafka/PostgreSQL templates. Identity-token verification, production MCP integration, live cluster enforcement and penetration testing remain deployment tasks.
