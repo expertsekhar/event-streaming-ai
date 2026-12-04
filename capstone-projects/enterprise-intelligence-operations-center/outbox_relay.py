@@ -117,7 +117,7 @@ def publish_one(producer: Producer, row: dict[str, Any]) -> None:
         row["topic"],
         key=row["message_key"].encode("utf-8"),
         value=payload.encode("utf-8"),
-        headers={"event_id": str(row["event_id"])},
+        headers=[("event_id", str(row["event_id"]))],
         on_delivery=callback,
     )
     remaining = producer.flush(30)
