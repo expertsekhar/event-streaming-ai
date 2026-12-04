@@ -80,6 +80,7 @@ cd event-streaming-ai
 - [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and checkpointed LangGraph workflows, policy retrieval, read-only MCP tools, human approval decisions, SQLite audit/outbox, interrupt/resume, and a simulated action gateway.
 - [Phase 13 production deployment blueprint](kubernetes/agentic-platform/README.md) — Kubernetes deployment patterns, pod security, network policy, autoscaling, observability, and production readiness guidance.
 - [Production architecture](docs/architecture/production-agentic-platform.md) and [validation checklist](capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md).
+- [Phase 14 PostgreSQL persistence](capstone-projects/enterprise-intelligence-operations-center/postgres/README.md) — PostgreSQL approval/action persistence, idempotency, audit/outbox schema, and LangGraph PostgresSaver integration helper.
 - [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
 
 
