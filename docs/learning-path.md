@@ -65,3 +65,7 @@ Complete [Kafka Streams real-time order analytics](../kafka/streams/README.md). 
 ## Change Data Capture milestone
 
 Complete [PostgreSQL + Debezium CDC](../debezium-cdc/README.md). Start PostgreSQL, Kafka, and Kafka Connect; register the Debezium connector; then inspect initial snapshot, insert, update, and delete events. Pay particular attention to replication slots, connector offsets, event keys, and duplicate-safe downstream processing.
+
+## Apache Flink milestone
+
+Complete [Apache Flink event-time order intelligence](../flink/orders/README.md). Consume Kafka order events, assign event timestamps and watermarks, calculate customer-level tumbling-window metrics, route high-value events to an alert topic, and inspect checkpointing and delivery guarantees.
