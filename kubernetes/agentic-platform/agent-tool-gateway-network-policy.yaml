@@ -1,0 +1,23 @@
+# Restrict the gateway to calls from the operations supervisor in this namespace.
+# Add a narrowly scoped ingress rule for the approved ingress controller only if needed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-tool-gateway-default-deny
+  namespace: event-agentic-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: agent-tool-gateway
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: operations-supervisor
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []
