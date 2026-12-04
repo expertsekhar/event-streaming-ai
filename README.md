@@ -77,7 +77,7 @@ cd event-streaming-ai
 - [Spark Structured Streaming order analytics](spark-streaming/orders/README.md) — Kafka ingestion, JSON parsing, event-time watermarks, windowed metrics, and checkpoint recovery.
 - [Bronze–Silver–Gold Delta Lake](databricks/delta-lake/README.md) — Kafka-to-Delta streaming lakehouse with validation, deduplication, quarantine, and Gold aggregates.
 - [Event-triggered order intelligence](real-time-ai/order-intelligence/README.md) — bounded event-driven agent, policy gate, human approval flag, and DLQ handling.
-- [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and LangGraph supervisor workflows, local policy retrieval, read-only MCP tools, human approval decisions, SQLite append-only audit, and a recoverable Kafka outbox.
+- [Enterprise Intelligence Operations Center](capstone-projects/enterprise-intelligence-operations-center/README.md) — integrated event-to-case capstone with deterministic and checkpointed LangGraph workflows, policy retrieval, read-only MCP tools, human approval decisions, SQLite audit/outbox, and interrupt/resume orchestration.
 
 ## Book alignment
 
