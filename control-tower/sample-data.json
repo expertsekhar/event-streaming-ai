@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "environment": "DEMO",
+    "sourceMode": "synthetic_fixture",
+    "generatedAt": "2026-12-04T00:00:00Z",
+    "freshnessSeconds": 0,
+    "warning": "Illustrative sample values only. No production systems are connected."
+  },
+  "scorecard": {
+    "streamingHealth": "Healthy",
+    "aiGovernance": "Review required",
+    "privacyPosture": "On track",
+    "openIncidents": 2
+  },
+  "streaming": {
+    "eventsPerMinute": 18420,
+    "consumerLag": 1270,
+    "deadLetterEvents24h": 14,
+    "publishSuccessPct": 99.92,
+    "p95WorkflowSeconds": 2.8,
+    "services": [
+      {
+        "name": "Kafka ingestion",
+        "status": "Healthy",
+        "detail": "Synthetic status"
+      },
+      {
+        "name": "Agent runtime",
+        "status": "Healthy",
+        "detail": "Synthetic status"
+      },
+      {
+        "name": "PostgreSQL persistence",
+        "status": "Healthy",
+        "detail": "Synthetic status"
+      },
+      {
+        "name": "Outbox relay",
+        "status": "Degraded",
+        "detail": "Illustrative retry backlog"
+      }
+    ]
+  },
+  "dataGovernance": {
+    "cataloguedAssets": 128,
+    "classifiedAssets": 116,
+    "lineageCoveragePct": 87,
+    "privacyRequestsOpen": 4,
+    "retentionExceptions": 3
+  },
+  "ai": {
+    "registeredAssets": 18,
+    "highRiskAssets": 3,
+    "stagingEligible": 2,
+    "blockedReleases": 1,
+    "evaluationPassPct": 96.4,
+    "promptVersions": 27,
+    "agents": 6
+  },
+  "operations": {
+    "pendingApprovals": 9,
+    "oldestApprovalHours": 5.6,
+    "policyIncidents": 2,
+    "dlqRedriveCandidates": 3
+  },
+  "finops": {
+    "estimatedCostToday": 428.6,
+    "currency": "USD",
+    "tokensToday": 12840000,
+    "costTrendPct": 7.2,
+    "note": "Synthetic estimate; reconcile against provider invoices."
+  },
+  "incidents": [
+    {
+      "severity": "High",
+      "title": "Outbox retry backlog",
+      "area": "Event delivery",
+      "status": "Investigating"
+    },
+    {
+      "severity": "Medium",
+      "title": "Model evaluation evidence expired",
+      "area": "AI governance",
+      "status": "Owner review"
+    },
+    {
+      "severity": "Low",
+      "title": "Retention metadata incomplete",
+      "area": "Data governance",
+      "status": "Planned"
+    }
+  ],
+  "approvals": [
+    {
+      "case": "CASE-DEMO-1042",
+      "risk": "High",
+      "ageHours": 5.6,
+      "owner": "Operations review"
+    },
+    {
+      "case": "CASE-DEMO-1048",
+      "risk": "Medium",
+      "ageHours": 2.1,
+      "owner": "Risk review"
+    },
+    {
+      "case": "CASE-DEMO-1051",
+      "risk": "High",
+      "ageHours": 0.8,
+      "owner": "Security review"
+    }
+  ],
+  "aiAssets": [
+    {
+      "name": "Order Risk Assistant",
+      "type": "Agent",
+      "risk": "High",
+      "version": "1.4.0",
+      "release": "Staging eligible"
+    },
+    {
+      "name": "Supply Forecast Model",
+      "type": "Model",
+      "risk": "Medium",
+      "version": "2.1.3",
+      "release": "Production"
+    },
+    {
+      "name": "Policy Retrieval Prompt",
+      "type": "Prompt",
+      "risk": "High",
+      "version": "v1.8",
+      "release": "Review required"
+    },
+    {
+      "name": "Customer Signal Classifier",
+      "type": "Model",
+      "risk": "Low",
+      "version": "3.0.2",
+      "release": "Production"
+    }
+  ]
+}
