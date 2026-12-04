@@ -14,12 +14,14 @@ from typing import Any, TypedDict
 from confluent_kafka import Consumer, KafkaError, Producer
 from langgraph.graph import END, START, StateGraph
 from policy_rag import PolicyRetriever, event_policy_query
+from mcp_client import call_tools, select_tool_requests
 
 
 class OpsState(TypedDict, total=False):
     event: dict[str, Any]
     data: dict[str, Any]
     policy_evidence: list[dict[str, Any]]
+    mcp_tool_results: list[dict[str, Any]]
     risk: dict[str, Any]
     operations: dict[str, Any]
     case: dict[str, Any]
@@ -49,10 +51,17 @@ def retrieve_policy_node(state: OpsState) -> dict[str, Any]:
     return {"policy_evidence": evidence}
 
 
+def mcp_tools_node(state: OpsState) -> dict[str, Any]:
+    """Invoke only the allowlisted read-only MCP tools selected for this event."""
+    requests = select_tool_requests(state["data"])
+    return {"mcp_tool_results": call_tools(requests)}
+
+
 def risk_node(state: OpsState) -> dict[str, Any]:
     data = state["data"]
     high = data["classification"] == "HIGH_VALUE"
     evidence = state.get("policy_evidence", [])
+    tool_results = state.get("mcp_tool_results", [])
     # Fail closed: absent policy evidence requires a human review.
     approval_required = high or data["requiresHumanApproval"] or not evidence
     return {"risk": {
@@ -60,6 +69,7 @@ def risk_node(state: OpsState) -> dict[str, Any]:
         "riskSignals": list(data.get("signals") or []),
         "approvalRequired": approval_required,
         "policyEvidenceFound": bool(evidence),
+        "mcpToolsAvailable": bool(tool_results),
         "riskAgent": "langgraph-rules-v1",
     }}
 
@@ -106,6 +116,7 @@ def case_node(state: OpsState) -> dict[str, Any]:
             "classification": data["classification"],
             "risk": risk,
             "policyEvidence": evidence,
+            "mcpToolResults": tool_results,
             "operations": operations,
             "status": "PENDING_HUMAN_REVIEW" if approval else "RECOMMENDED",
             "approvalRequired": approval,
@@ -120,13 +131,15 @@ def build_graph():
     builder = StateGraph(OpsState)
     builder.add_node("validate", validate_node)
     builder.add_node("policy_retrieval", retrieve_policy_node)
+    builder.add_node("mcp_tools", mcp_tools_node)
     builder.add_node("risk_assessment", risk_node)
     builder.add_node("human_review", human_review_node)
     builder.add_node("standard", standard_node)
     builder.add_node("create_case", case_node)
     builder.add_edge(START, "validate")
     builder.add_edge("validate", "policy_retrieval")
-    builder.add_edge("policy_retrieval", "risk_assessment")
+    builder.add_edge("policy_retrieval", "mcp_tools")
+    builder.add_edge("mcp_tools", "risk_assessment")
     builder.add_conditional_edges(
         "risk_assessment",
         route_by_policy,
