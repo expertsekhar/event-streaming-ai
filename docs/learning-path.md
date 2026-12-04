@@ -49,3 +49,7 @@ For every lab:
 5. Introduce one failure or edge case.
 6. Run tests and inspect logs/metrics.
 7. Record what the lab demonstrates and what it does not demonstrate.
+
+## First runnable milestone: Kafka with Python
+
+The first implementation lab is available at [kafka/python](../kafka/python/README.md). It uses the local KRaft broker in [docker/kafka](../docker/kafka/README.md), a Python producer, a consumer group, and unit tests for the event contract.
