@@ -56,3 +56,8 @@ See [observability/README.md](observability/README.md) for runtime instrumentati
 ## Phase 18 performance and scaling
 
 The [performance lab](../../capstone-projects/enterprise-intelligence-operations-center/performance/README.md) includes a configurable Kafka producer benchmark, test matrix, backpressure guidance, and [capacity planning](../../capstone-projects/enterprise-intelligence-operations-center/performance/CAPACITY-PLANNING.md). The [lag-aware HPA example](hpa-performance-example.yaml) is optional and requires a metrics adapter exposing the named consumer lag metric. The standard HPA remains CPU-based. Review the [recovery runbook](../../capstone-projects/enterprise-intelligence-operations-center/performance/RECOVERY-RUNBOOK.md) before production adaptation.
+
+
+## Phase 20 security baseline
+
+See the repository [security guide](../../security/README.md) for Kafka authentication/authorization templates, PostgreSQL role grants, agent/MCP trust boundaries and security validation checks. The sample manifests and local compose stack are not a fully hardened deployment. Configure identity, secret delivery, TLS, ACLs, database grants and egress policy for the target environment before rollout.
