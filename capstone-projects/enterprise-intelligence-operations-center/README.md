@@ -531,3 +531,8 @@ See [governance/README.md](../../../governance/README.md) for classification, ev
 ## Phase 22 — Enterprise AI governance and ModelOps
 
 See [ai-governance/README.md](../../../ai-governance/README.md) for the model/agent registry, prompt asset, risk policy, model card, evaluation dataset, deterministic release gate and telemetry helpers. The module adds governance controls around AI asset changes; it does not deploy a model registry, external LLM, monitoring backend or production release service.
+
+
+## Phase 23 — Enterprise AI Control Tower
+
+See the repository [Control Tower guide](../../../control-tower/README.md) for a read-only executive/operations dashboard covering event health, governance, AI asset lifecycle, evaluation, FinOps estimates, approvals and incidents. Its bundled values are synthetic fixtures. The Grafana dashboard under `kubernetes/agentic-platform/observability/control-tower-dashboard.json` visualizes only the Phase 17 application metrics; it does not supply consumer lag, durable approval backlog, lineage, model evaluation or invoice data without separate adapters.
