@@ -88,6 +88,12 @@ cd event-streaming-ai
 - [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
 
 
+
+
+## Phase 28 — Recovery and controlled chaos drills
+
+The [Phase 28 recovery drill](capstone-projects/enterprise-intelligence-operations-center/integration/PHASE-28-README.md) provides an opt-in, dry-run-first Docker Compose restart harness for the local Kafka and PostgreSQL services, plus optional consumer-container restarts. It records restart/readiness timing and never deletes volumes. This is single-node process-recovery evidence only—not Kafka failover, PostgreSQL HA, or production chaos certification.
+
 ## Book alignment
 
 The repository follows the book's 25-chapter structure. The mapping is maintained in [docs/book-alignment.md](docs/book-alignment.md). A module may support more than one chapter, and some chapters may share common infrastructure.
