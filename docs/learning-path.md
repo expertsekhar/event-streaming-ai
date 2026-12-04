@@ -85,3 +85,7 @@ Complete [Event-Triggered Order Intelligence](../real-time-ai/order-intelligence
 ## Enterprise Intelligence Operations Center capstone
 
 Complete [Enterprise Intelligence Operations Center](../capstone-projects/enterprise-intelligence-operations-center/README.md). Connect order events, the Phase 8 intelligence agent, a supervisor coordinating bounded risk and operations specialists, case publication, human-review routing, and dead-letter handling. Treat this as a deterministic reference implementation; LangGraph, RAG, MCP, durable audit, and production action services are documented extension points.
+
+## LangGraph supervisor milestone
+
+Run the LangGraph implementation in `capstone-projects/enterprise-intelligence-operations-center/langgraph_ops.py`. Trace the validation, risk-assessment, conditional policy-routing, and case-construction nodes. Compare its explicit graph with the simpler deterministic orchestrator. The current graph is not backed by a durable checkpointer and does not itself perform authenticated human approval, RAG retrieval, MCP tool execution, or business actions.
