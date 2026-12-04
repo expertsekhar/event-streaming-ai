@@ -45,6 +45,7 @@ From the repository root:
 docker compose -f docker/kafka/docker-compose.yml up -d
 docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic orders.events --partitions 3 --replication-factor 1
 docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic ai.order.intelligence --partitions 3 --replication-factor 1
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic ai.order.intelligence.dlq --partitions 3 --replication-factor 1
 ```
 
 ## 2. Install dependencies
@@ -81,6 +82,7 @@ Environment variables:
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka broker |
 | `KAFKA_INPUT_TOPIC` | `orders.events` | Source topic |
 | `KAFKA_OUTPUT_TOPIC` | `ai.order.intelligence` | Intelligence output |
+| `KAFKA_DLQ_TOPIC` | `ai.order.intelligence.dlq` | Invalid-event dead-letter topic |
 | `KAFKA_GROUP_ID` | `event-streaming-ai-intelligence-v1` | Consumer group |
 | `HIGH_VALUE_THRESHOLD` | `10000` | High-value policy threshold |
 
@@ -122,7 +124,7 @@ Never treat an LLM-generated explanation as authorization. Model output must be 
 
 - Kafka producer idempotence reduces duplicates from producer retries within Kafka's guarantees; it does not create an end-to-end transaction across output publication and consumer offset commit.
 - A crash after output delivery but before source offset commit can result in the same recommendation being emitted again. Consumers should deduplicate using the intelligence event ID or source event ID.
-- Invalid events are logged and left uncommitted in this first lab. In a production workflow, route poison records to a controlled DLQ with bounded retries, alerting, and replay procedures; avoid a hot retry loop.
+- Invalid events are routed to the configured DLQ before the source offset is committed. If DLQ publication fails, the source offset remains uncommitted. Monitor DLQ growth and provide a controlled remediation and replay process.
 - The sample processes one message at a time and flushes the producer for clarity, not throughput.
 - Scale consumer instances according to source partition count and downstream capacity.
 
