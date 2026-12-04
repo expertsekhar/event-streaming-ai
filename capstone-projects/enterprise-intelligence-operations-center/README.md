@@ -501,3 +501,8 @@ The implementation is a teaching baseline. It flushes synchronously per record a
 ## 17. Phase 16 — Integrated PostgreSQL-backed agentic runtime
 
 The [Phase 16 runtime guide](postgres/phase-16-README.md) connects Kafka event ingestion, PostgreSQL LangGraph checkpointing, policy retrieval, read-only MCP context, approval decisions, graph resume, explicit action authorization, and the Phase 15 outbox relay. Use `agentic_runtime.py consume-events` and `agentic_runtime.py consume-approvals` as separate processes. Use `postgres_approval_cli.py` to create and decide approval requests. Only after inspecting the resumed case should an authorized operator run `agentic_runtime.py execute-action`. No AI node or approval consumer automatically performs an action. All order updates remain in the synthetic PostgreSQL demo table. Integration with live Kafka, PostgreSQL, MCP and LangGraph has not yet been executed in the repository environment.
+
+
+## 18. Phase 17 — Observability and reliability engineering
+
+Install `observability-requirements.txt` and see the [observability guide](../../../kubernetes/agentic-platform/observability/README.md). The integrated runtime exports bounded Prometheus counters/histograms and optional OpenTelemetry traces. Prometheus scrape configuration, alert rules, and a Grafana dashboard are provided. Run the [failure-injection exercises](observability/FAILURE-INJECTION.md) only on isolated lab topics. Kafka consumer lag still requires a broker/client exporter or managed-service metrics. No production SLO thresholds are implied by the sample alerts.
