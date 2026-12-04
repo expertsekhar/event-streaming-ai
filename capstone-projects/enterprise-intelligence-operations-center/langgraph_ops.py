@@ -205,7 +205,8 @@ def resume_event(graph, approval_event: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("no interrupted workflow is waiting for this case")
     if "human_review" not in state.next:
         raise ValueError("workflow is not paused at human approval")
-    result = graph.invoke(Command(resume=data), config=thread_config(case_id))
+    resume_data = {**data, "approvalEventId": approval_event.get("id")}
+    result = graph.invoke(Command(resume=resume_data), config=thread_config(case_id))
     if "case" not in result:
         raise RuntimeError("resumed graph did not produce a case")
     return result["case"]
