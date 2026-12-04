@@ -98,3 +98,8 @@ Explore capstone-projects/enterprise-intelligence-operations-center/policy_rag.p
 ## Human approval and durable audit milestone
 
 In \`capstone-projects/enterprise-intelligence-operations-center\`, use \`approval_service.py\` to create a case approval request, record an authorized demo decision, inspect status, and publish the durable outbox to \`enterprise.ops.approvals\`. Run \`pytest -q test_approval_service.py\`. The local identity map is synthetic; SQLite is a teaching audit store; Kafka delivery is at-least-once; and approval does not execute a business action or resume the current non-persistent LangGraph graph.
+
+
+## Durable LangGraph approval and resume
+
+Run \`langgraph_ops.py\` with the file-backed SQLite checkpointer, inspect the pending-approval notification, record a decision using \`approval_service.py\`, publish its outbox, and run \`resume_workflow.py\` against the same checkpoint database. The resumer validates the case correlation and resumes the interrupted \`human_review\` node using LangGraph \`Command(resume=...)\`. Approved cases advance only to \`APPROVED_FOR_NEXT_STAGE\`; rejected cases close as \`REJECTED\`. Neither path executes a business action. See Section 12 of the capstone README for topic setup, process order, recovery, and security boundaries.
