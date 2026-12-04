@@ -81,6 +81,7 @@ cd event-streaming-ai
 - [Phase 13 production deployment blueprint](kubernetes/agentic-platform/README.md) — Kubernetes deployment patterns, pod security, network policy, autoscaling, observability, and production readiness guidance.
 - [Production architecture](docs/architecture/production-agentic-platform.md) and [validation checklist](capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md).
 - [Phase 14 PostgreSQL persistence](capstone-projects/enterprise-intelligence-operations-center/postgres/README.md) — PostgreSQL approval/action persistence, idempotency, audit/outbox schema, and LangGraph PostgresSaver integration helper.
+- [Phase 15 PostgreSQL-to-Kafka outbox relay](capstone-projects/enterprise-intelligence-operations-center/postgres/relay-README.md) — leased multi-worker relay, bounded retry, dead-letter archival, and consumer inbox deduplication.
 - [Phase 12 Action Execution Gateway](capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md) — independently validates approval, role, action allowlist, state transition, and idempotency before a synthetic-only action; writes an append-only audit record and transactional outbox.
 
 
