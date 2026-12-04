@@ -10,7 +10,12 @@ import json
 import os
 import time
 import uuid
+import sys
 from pathlib import Path
+
+CAPSTONE_DIR = Path(__file__).resolve().parents[1]
+if str(CAPSTONE_DIR) not in sys.path:
+    sys.path.insert(0, str(CAPSTONE_DIR))
 
 import psycopg
 import pytest
