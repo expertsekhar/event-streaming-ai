@@ -57,3 +57,7 @@ The first implementation lab is available at [kafka/python](../kafka/python/READ
 ## Kafka reliability milestone
 
 After the first producer/consumer lab, complete [Kafka Reliability Engineering](../kafka/python/reliability-lab/README.md). It covers partition-key choices, consumer-group parallelism, manual offset commits, retry/DLQ routing, and an SQLite inbox for idempotent business processing. The examples make their delivery-semantics boundaries explicit.
+
+## Kafka Streams milestone
+
+Complete [Kafka Streams real-time order analytics](../kafka/streams/README.md). Build the Java 17 topology, re-key order events by customer, calculate one-minute event-time window aggregates, and publish metric updates to a downstream topic. The lab documents timestamp, currency, state-store, and delivery-guarantee boundaries.
