@@ -441,3 +441,19 @@ pytest -q test_approval_service.py test_langgraph_ops.py
 \`\`\`
 
 The LangGraph tests exercise pause state, approval resume, rejection, and case mismatch. The distributed Kafka + MCP + LangGraph stack still needs to be run in the target environment before claiming end-to-end runtime validation.
+
+
+## 13. Phase 12 — Enterprise Action Execution Gateway
+
+The separate [Action Gateway lab](action-gateway-README.md) demonstrates the final authorization boundary after durable human approval. It validates the approval event, verifies the synthetic approver and operator roles, checks case correlation and approval freshness, applies a strict action allowlist, and revalidates the order's current state before changing a local fixture. Each successful action is persisted with an idempotency key, append-only audit record, and transactional outbox result event.
+
+The only permitted operations are `reserve_inventory`, `mark_order_ready_for_review`, and `create_fulfillment_request`. All are simulated state transitions. There are no external API calls or real inventory, ERP, fulfillment, or payment effects. The outbox relay is intentionally a separate step; downstream consumers must deduplicate by event ID because a crash after broker acknowledgement but before marking an outbox row can cause a duplicate.
+
+Run the lab tests from the capstone directory:
+
+```bash
+pip install pytest
+pytest -q test_action_gateway.py
+```
+
+The demo identity map is not authentication. Production requires verified signed identity claims or workload identity, server-side authorization, topic ACLs, a managed transactional database, monitoring, and domain-specific compensation/reconciliation. The local SQLite implementation is a learning reference, not a production-ready gateway.
