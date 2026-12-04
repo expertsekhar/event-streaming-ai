@@ -1,0 +1,51 @@
+# Learning Path
+
+This path moves from event fundamentals to a complete event-driven intelligent platform.
+
+## Stage 1 — Foundations
+
+Understand events, envelopes, keys, partitions, ordering, delivery semantics, consumer groups, replay, event sourcing, CQRS, and sagas.
+
+**Outcome:** design a domain event contract and explain how it behaves under retries, duplicates, and partial failure.
+
+## Stage 2 — Kafka engineering
+
+Build producers and consumers, manage offsets, configure partitions, use Kafka Streams and Connect, and evolve schemas safely.
+
+**Outcome:** implement a reliable event pipeline with explicit delivery and schema-compatibility decisions.
+
+## Stage 3 — Stream processing
+
+Use Flink and Spark Structured Streaming to process unbounded data, event time, windows, late events, state, and checkpoints.
+
+**Outcome:** build a stateful streaming computation and validate recovery behavior.
+
+## Stage 4 — Enterprise data integration
+
+Capture database changes with CDC, transform events, and land curated data into a streaming lakehouse.
+
+**Outcome:** build a traceable operational-to-analytical pipeline.
+
+## Stage 5 — Real-time AI
+
+Add event classification, anomaly detection, retrieval over changing knowledge, and bounded AI-agent workflows.
+
+**Outcome:** create an event-triggered AI workflow with policy checks, observability, and human approval where appropriate.
+
+## Stage 6 — Capstones
+
+Integrate the building blocks into enterprise scenarios such as fraud intelligence, supply-chain monitoring, smart manufacturing, customer intelligence, and agentic operations.
+
+**Outcome:** explain an end-to-end architecture, its trade-offs, operational controls, and failure recovery.
+
+## Suggested working method
+
+For every lab:
+
+1. Read the objective and architecture first.
+2. Inspect the event schema and configuration.
+3. Run the baseline example unchanged.
+4. Verify the expected output.
+5. Introduce one failure or edge case.
+6. Run tests and inspect logs/metrics.
+7. Record what the lab demonstrates and what it does not demonstrate.
