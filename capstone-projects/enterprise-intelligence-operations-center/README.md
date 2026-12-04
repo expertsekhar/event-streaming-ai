@@ -377,3 +377,67 @@ pytest -q test_approval_service.py
 \`\`\`
 
 The tests cover request idempotency, authorized and unauthorized decisions, duplicate/conflicting decisions, required reasons, and append-only audit enforcement.
+
+
+## 12. Durable LangGraph human-in-the-loop workflow
+
+The LangGraph supervisor now compiles with a file-backed SQLite checkpointer. Approval-required events pause at the \`human_review\` node using LangGraph \`interrupt()\`. The checkpoint is keyed by stable thread ID \`CASE-{sourceEventId}\`. A separate approval-event consumer resumes the saved graph with \`Command(resume=...)\`.
+
+### Components
+
+- \`langgraph_ops.py\` — checkpointed graph, interrupt, event start and resume helpers.
+- \`resume_workflow.py\` — consumes \`enterprise.ops.approvals\`, resumes the matching graph thread, and publishes the updated case.
+- \`approval_service.py\` — approval request, authorization demonstration, audit and outbox.
+- Checkpoint database — \`data/langgraph-checkpoints.sqlite3\` by default. Set \`LANGGRAPH_CHECKPOINT_DB\` identically for both processes.
+
+### Topics
+
+Create the pending-approval and approval topics:
+
+\`\`\`bash
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic enterprise.ops.langgraph.pending-approval --partitions 3 --replication-factor 1
+docker exec esai-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic enterprise.ops.approvals --partitions 3 --replication-factor 1
+\`\`\`
+
+### Run
+
+Terminal 1 — start the persistent LangGraph event supervisor:
+
+\`\`\`bash
+python langgraph_ops.py
+\`\`\`
+
+When an approval-required event arrives, the graph checkpoints and pauses. The supervisor publishes a pending-approval notification to \`enterprise.ops.langgraph.pending-approval\` and commits the input offset only after publication succeeds.
+
+Terminal 2 — create and decide the approval request using the same case ID shown in the pending notification:
+
+\`\`\`bash
+python approval_service.py request --case-id CASE-event-123 --order-id order-123 --role OPS_APPROVER
+python approval_service.py decide --case-id CASE-event-123 --actor alex.approver --decision APPROVED --reason "Reviewed evidence and policy requirements"
+python approval_service.py publish-outbox
+\`\`\`
+
+Terminal 3 — start the approval event consumer/resumer:
+
+\`\`\`bash
+python resume_workflow.py
+\`\`\`
+
+The resumer loads the same checkpoint database, correlates the approval event by case ID, resumes the interrupted graph, and publishes the updated case to \`enterprise.ops.langgraph.cases\`. Rejected approvals produce a \`REJECTED\` case. Approved decisions produce \`APPROVED_FOR_NEXT_STAGE\`, not an executed business action.
+
+### Recovery and security boundaries
+
+1. SQLite checkpointer is for local learning and lightweight single-process use; its synchronous saver is not a horizontally scalable production persistence layer. Use a managed PostgreSQL checkpointer for production and define backup, encryption, retention, access control, and recovery objectives.
+2. Both supervisor and resumer must use the exact same durable checkpoint database and compatible graph code/version. Back up and migrate checkpoints deliberately when graph state schemas change.
+3. The approval topic must be restricted with Kafka ACLs. The resumer checks event type, case correlation, decision shape, actor fields, and role values, but a role string in an event is not proof of identity. The approval service's demo identity map is synthetic. Production must verify signed identity claims and re-authorize the actor and case before resume.
+4. Resume is idempotency-sensitive. A duplicate approval event after a completed thread is rejected and routed to the approval DLQ; monitor and reconcile such records.
+5. Publishing a resumed case and committing the approval-topic offset are not one Kafka transaction in this teaching code. A crash between those steps can publish the same case again; downstream consumers must deduplicate by case ID and event ID.
+6. The workflow records the decision and advances to a status only. \`actionExecuted=false\` remains invariant. A separate action service must independently revalidate current business state, policy, authorization, and idempotency before any high-impact action.
+
+### Tests
+
+\`\`\`bash
+pytest -q test_approval_service.py test_langgraph_ops.py
+\`\`\`
+
+The LangGraph tests exercise pause state, approval resume, rejection, and case mismatch. The distributed Kafka + MCP + LangGraph stack still needs to be run in the target environment before claiming end-to-end runtime validation.
