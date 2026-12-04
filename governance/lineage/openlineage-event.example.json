@@ -1,0 +1,10 @@
+{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-12-04T10:00:00Z",
+  "run": {"runId": "8e2e5b44-7b84-4a7f-8d31-9a32a45b9d01"},
+  "job": {"namespace": "event-streaming-ai", "name": "orders-kafka-to-delta-silver"},
+  "inputs": [{"namespace": "kafka://cluster-a", "name": "orders.events"}],
+  "outputs": [{"namespace": "delta://lakehouse", "name": "silver.orders"}],
+  "producer": "https://openlineage.io",
+  "schemaURL": "https://openlineage.io/spec/2-0-2/OpenLineage.json"
+}
