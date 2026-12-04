@@ -113,3 +113,8 @@ Complete [the Action Execution Gateway](../capstone-projects/enterprise-intellig
 ## Phase 13 — Production platform architecture and deployment
 
 Study [the production agentic platform architecture](architecture/production-agentic-platform.md), then review the [Kubernetes deployment blueprint](../kubernetes/agentic-platform/README.md). Inspect pod security, service identity, default-deny networking, disruption budgets, autoscaling, and OpenTelemetry examples. Complete the [production validation checklist](../capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md) with evidence before describing the platform as production-ready. This phase provides deployment patterns and control requirements; it does not claim that the repository's SQLite demo services have already been migrated to PostgreSQL or deployed to Kubernetes.
+
+
+## Phase 14 — PostgreSQL production persistence
+
+Complete the [PostgreSQL persistence lab](../capstone-projects/enterprise-intelligence-operations-center/postgres/README.md). Apply the relational migration, create and decide an approval, execute a simulated allowlisted action, and inspect the outbox. Review the PostgreSQL-backed LangGraph `PostgresSaver` helper and compare its lifecycle with the local SQLite saver. Set `TEST_POSTGRES_DSN` to a disposable PostgreSQL database to enable the integration tests. These tests have not been run in the repository environment; do not treat the presence of the code as runtime validation. The sample identity map remains synthetic, and the action updates only a demo order table.
