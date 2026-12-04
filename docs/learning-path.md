@@ -89,3 +89,7 @@ Complete [Enterprise Intelligence Operations Center](../capstone-projects/enterp
 ## LangGraph supervisor milestone
 
 Run the LangGraph implementation in `capstone-projects/enterprise-intelligence-operations-center/langgraph_ops.py`. Trace the validation, risk-assessment, conditional policy-routing, and case-construction nodes. Compare its explicit graph with the simpler deterministic orchestrator. The current graph is not backed by a durable checkpointer and does not itself perform authenticated human approval, RAG retrieval, MCP tool execution, or business actions.
+
+## Policy retrieval and evidence-grounded operations
+
+Explore capstone-projects/enterprise-intelligence-operations-center/policy_rag.py and the policy-knowledge corpus. Run the PolicyRetriever tests, then inspect policyEvidence in LangGraph case events. The teaching implementation uses TF-IDF sparse-vector ranking, applies a static document-clearance filter before indexing, and routes cases to human review when no relevant evidence is found. It does not generate answers with an LLM or replace production identity-based document authorization.
