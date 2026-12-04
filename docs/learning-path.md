@@ -103,3 +103,8 @@ In \`capstone-projects/enterprise-intelligence-operations-center\`, use \`approv
 ## Durable LangGraph approval and resume
 
 Run \`langgraph_ops.py\` with the file-backed SQLite checkpointer, inspect the pending-approval notification, record a decision using \`approval_service.py\`, publish its outbox, and run \`resume_workflow.py\` against the same checkpoint database. The resumer validates the case correlation and resumes the interrupted \`human_review\` node using LangGraph \`Command(resume=...)\`. Approved cases advance only to \`APPROVED_FOR_NEXT_STAGE\`; rejected cases close as \`REJECTED\`. Neither path executes a business action. See Section 12 of the capstone README for topic setup, process order, recovery, and security boundaries.
+
+
+## Phase 12 — Enterprise Action Execution Gateway
+
+Complete [the Action Execution Gateway](../capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md). Submit an approved case to the strict action allowlist, validate the synthetic approver and operator roles, enforce order-state transitions, and use an idempotency key to prevent duplicate effects. Inspect the append-only audit and outbox records, then run the compensation exercise. This lab changes only a local synthetic order fixture; it does not call ERP, inventory, payment, or fulfillment systems. The demo identity map is not production authentication.
