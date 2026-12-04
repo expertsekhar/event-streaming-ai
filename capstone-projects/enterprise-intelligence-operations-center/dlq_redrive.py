@@ -53,16 +53,12 @@ def main() -> None:
             data = record.get("data", {})
             raw = data.get("rawPayload")
             if not isinstance(raw, str):
-                print(json.dumps({"offset": msg.offset(), "status": "SKIP_NO_RAW_PAYLOAD"}))
-                consumer.commit(message=msg, asynchronous=False)
-                continue
+                raise ValueError(f"DLQ record at offset {msg.offset()} has no rawPayload; offset left uncommitted")
             try:
                 replay_value = raw.encode("utf-8")
                 json.loads(replay_value.decode("utf-8"))
-            except (UnicodeError, json.JSONDecodeError):
-                print(json.dumps({"offset": msg.offset(), "status": "SKIP_INVALID_JSON"}))
-                consumer.commit(message=msg, asynchronous=False)
-                continue
+            except (UnicodeError, json.JSONDecodeError) as exc:
+                raise ValueError(f"DLQ record at offset {msg.offset()} is not valid JSON; offset left uncommitted") from exc
             preview = {"source": args.dlq_topic, "offset": msg.offset(),
                        "sourceTopic": data.get("sourceTopic"),
                        "targetTopic": args.target_topic, "payloadBytes": len(replay_value)}
