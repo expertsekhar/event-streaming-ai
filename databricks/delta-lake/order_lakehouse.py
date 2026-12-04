@@ -7,7 +7,7 @@ import os
 from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql.functions import (
     col, coalesce, current_timestamp, from_json, lit, to_timestamp,
-    trim, when, window
+    trim, window, count, sum
 )
 from pyspark.sql.types import (
     DecimalType, StringType, StructField, StructType
@@ -117,7 +117,7 @@ def main() -> None:
         & (col("amount") > 0)
     )
     valid = parsed.filter(valid_condition)
-    invalid = parsed.filter(~valid_condition)
+    invalid = parsed.filter(~valid_condition | valid_condition.isNull())
 
     quarantine_query = (
         invalid.withColumn("quarantinedAt", current_timestamp())
@@ -150,8 +150,8 @@ def main() -> None:
             col("currency"),
         )
         .agg(
-            __import__("pyspark.sql.functions", fromlist=["count"]).count(lit(1)).alias("orderCount"),
-            __import__("pyspark.sql.functions", fromlist=["sum"]).sum(col("amount")).alias("totalRevenue"),
+            count(lit(1)).alias("orderCount"),
+            sum(col("amount")).alias("totalRevenue"),
         )
         .select(
             col("window.start").alias("windowStart"),
