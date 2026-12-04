@@ -1,0 +1,32 @@
+version: 1
+registry_name: enterprise-ai-assets
+environment_aliases: [development, validation, staging, production]
+required_metadata:
+  - asset_id
+  - asset_type
+  - name
+  - version
+  - owner
+  - business_purpose
+  - risk_tier
+  - data_classification
+  - evaluation_dataset_version
+  - code_revision
+  - created_at
+  - approval_references
+assets:
+  - asset_id: order-risk-assistant
+    asset_type: agent
+    name: Order Risk Assistant
+    version: 1.0.0
+    owner: enterprise-ai-platform
+    business_purpose: Prioritise orders for authorised human review
+    risk_tier: HIGH
+    data_classification: CONFIDENTIAL
+    evaluation_dataset_version: order-risk-eval-v1
+    code_revision: replace-with-git-commit
+    provider: replace-with-approved-provider
+    model: replace-with-approved-model
+    tools: [read_order_context, read_policy_context]
+    production_alias: null
+    lifecycle_status: VALIDATION
