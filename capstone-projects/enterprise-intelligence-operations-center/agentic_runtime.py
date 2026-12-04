@@ -184,8 +184,7 @@ def run_approval_consumer() -> None:
                         case = resume_event(graph, event)
                     WORKFLOW_SECONDS.labels("approval_resume").observe(perf_counter() - started)
                     EVENTS.labels("approval_resume", "success").inc()
-                    APPROVAL_WAITING.dec()
-                    payload = case
+                                    payload = case
                     destination, key = CASE_TOPIC, case["data"]["caseId"]
                 except Exception as exc:
                     PROCESSING_ERRORS.labels("approval_resume").inc()
