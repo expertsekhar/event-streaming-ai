@@ -128,3 +128,8 @@ Complete the [outbox relay lab](../capstone-projects/enterprise-intelligence-ope
 ## Phase 16 — End-to-end agentic runtime
 
 Complete the [integrated PostgreSQL-backed agentic runtime](../capstone-projects/enterprise-intelligence-operations-center/postgres/phase-16-README.md). Run separate Kafka consumers for intelligence events and approval decisions, both using the same PostgreSQL LangGraph checkpointer. Use the PostgreSQL approval CLI to record decisions and the outbox relay to publish them. Review the resumed case before explicitly invoking the simulated action gateway. The action is never automatically executed merely because an approval event arrives. The full PostgreSQL/Kafka/MCP/LangGraph stack has not yet been runtime-validated in the repository environment.
+
+
+## Phase 17 — Enterprise observability and reliability engineering
+
+Complete the [observability guide](../kubernetes/agentic-platform/observability/README.md). Install the capstone's `observability-requirements.txt`, configure the OTLP endpoint, expose the Prometheus metrics endpoint, and load the starter alert rules and Grafana dashboard. Run the [controlled failure-injection exercises](../capstone-projects/enterprise-intelligence-operations-center/observability/FAILURE-INJECTION.md) only against isolated lab topics. Validate trace propagation, latency distributions, publish outcomes, DLQ rates, and recovery behavior. The sample does not itself measure Kafka consumer lag or provide production-calibrated SLOs; add a Kafka exporter or managed-service metrics integration.
