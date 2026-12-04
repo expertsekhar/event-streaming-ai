@@ -496,3 +496,8 @@ python outbox_relay.py
 ```
 
 The implementation is a teaching baseline. It flushes synchronously per record and does not yet implement lease renewal, metrics export, or a dead-letter replay CLI. Delivery is at-least-once; consumers must deduplicate by stable event ID. Integration tests are opt-in and have not been executed in the repository environment.
+
+
+## 17. Phase 16 — Integrated PostgreSQL-backed agentic runtime
+
+The [Phase 16 runtime guide](postgres/phase-16-README.md) connects Kafka event ingestion, PostgreSQL LangGraph checkpointing, policy retrieval, read-only MCP context, approval decisions, graph resume, explicit action authorization, and the Phase 15 outbox relay. Use `agentic_runtime.py consume-events` and `agentic_runtime.py consume-approvals` as separate processes. Use `postgres_approval_cli.py` to create and decide approval requests. Only after inspecting the resumed case should an authorized operator run `agentic_runtime.py execute-action`. No AI node or approval consumer automatically performs an action. All order updates remain in the synthetic PostgreSQL demo table. Integration with live Kafka, PostgreSQL, MCP and LangGraph has not yet been executed in the repository environment.
