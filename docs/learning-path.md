@@ -108,3 +108,8 @@ Run \`langgraph_ops.py\` with the file-backed SQLite checkpointer, inspect the p
 ## Phase 12 — Enterprise Action Execution Gateway
 
 Complete [the Action Execution Gateway](../capstone-projects/enterprise-intelligence-operations-center/action-gateway-README.md). Submit an approved case to the strict action allowlist, validate the synthetic approver and operator roles, enforce order-state transitions, and use an idempotency key to prevent duplicate effects. Inspect the append-only audit and outbox records, then run the compensation exercise. This lab changes only a local synthetic order fixture; it does not call ERP, inventory, payment, or fulfillment systems. The demo identity map is not production authentication.
+
+
+## Phase 13 — Production platform architecture and deployment
+
+Study [the production agentic platform architecture](architecture/production-agentic-platform.md), then review the [Kubernetes deployment blueprint](../kubernetes/agentic-platform/README.md). Inspect pod security, service identity, default-deny networking, disruption budgets, autoscaling, and OpenTelemetry examples. Complete the [production validation checklist](../capstone-projects/enterprise-intelligence-operations-center/production-validation-checklist.md) with evidence before describing the platform as production-ready. This phase provides deployment patterns and control requirements; it does not claim that the repository's SQLite demo services have already been migrated to PostgreSQL or deployed to Kubernetes.
