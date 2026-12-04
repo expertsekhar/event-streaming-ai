@@ -128,3 +128,8 @@ The [resilience lab](capstone-projects/enterprise-intelligence-operations-center
 ## Phase 20 — Enterprise security and AI governance
 
 See [security/README.md](security/README.md) for Kafka TLS/SASL and ACL templates, PostgreSQL non-login role grants, MCP/agent trust boundaries, data protection, and a security validation checklist. The local Docker Compose stack remains plaintext and demo-only; the security templates are separate deployment examples and must be adapted and validated before use.
+
+
+## Phase 21 — Enterprise data governance and privacy engineering
+
+See [governance/README.md](governance/README.md) for the classification taxonomy, governed event contract, OpenLineage example, retention policy template, privacy engineering helpers, and privacy-rights workflow. The companion PostgreSQL migration adds governed asset metadata, privacy request/task tracking, and append-only governance audit metadata. These are engineering examples, not legal advice or a complete DPDP compliance implementation.
