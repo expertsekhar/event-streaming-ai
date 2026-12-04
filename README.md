@@ -1,0 +1,99 @@
+# Event Streaming & AI: Building Real-Time Intelligent Enterprise Systems
+
+**Companion repository for the book by Satya Sekhar Das Mandal**
+
+A practical, implementation-oriented codebase for designing event-driven platforms, building streaming data pipelines, and integrating real-time AI, retrieval-augmented generation (RAG), and event-triggered AI agents.
+
+> This repository is being developed progressively alongside the book. Examples will identify their tested runtime versions, prerequisites, setup steps, expected output, and known limitations. Do not assume every planned module is complete simply because its directory exists.
+
+## What this repository covers
+
+- Event-driven architecture, messaging, event sourcing, CQRS, and saga patterns
+- Apache Kafka producers, consumers, Kafka Streams, Kafka Connect, and schemas
+- Apache Flink and Spark Structured Streaming
+- Change Data Capture (CDC) with PostgreSQL and Debezium
+- Streaming data platforms and lakehouse patterns, including Delta Lake
+- Cloud-native streaming deployment patterns
+- Real-time classification, anomaly detection, streaming RAG, and AI agents
+- Governance, security, observability, reliability, and operational practices
+- End-to-end intelligent enterprise capstone architectures
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| `docs/` | Architecture notes, diagrams, design decisions, and learning guides |
+| `foundations/` | Event models, messaging concepts, event sourcing, CQRS, and sagas |
+| `kafka/` | Kafka producers, consumers, streams, Connect, and data contracts |
+| `flink/` | Stateful and event-time stream processing examples |
+| `spark-streaming/` | Spark Structured Streaming examples |
+| `debezium-cdc/` | Database change capture and event publication |
+| `databricks/` | Streaming lakehouse and Delta Lake examples |
+| `real-time-ai/` | Event intelligence, anomaly detection, RAG, and agent workflows |
+| `capstone-projects/` | Integrated enterprise scenarios |
+| `docker/` | Local development environments and compose files |
+| `kubernetes/` | Container orchestration examples |
+| `terraform/` | Infrastructure-as-code examples |
+| `tests/` | Automated checks and integration tests |
+| `exercises/` | Chapter exercises and lab instructions |
+
+## Getting started
+
+### Prerequisites
+
+The exact requirements are specified per lab. Depending on the module, you may need:
+
+- Git
+- Docker Engine and Docker Compose
+- Python 3.11 or later
+- Java 17 or later
+- Apache Kafka, Apache Flink, or Apache Spark for the relevant exercises
+- Optional cloud accounts and credentials for cloud-specific labs
+
+Do not place cloud credentials, API keys, passwords, customer data, or other secrets in this repository. Use environment variables or a local, untracked `.env` file.
+
+### Clone
+
+```bash
+git clone https://github.com/expertsekhar/event-streaming-ai.git
+cd event-streaming-ai
+```
+
+### Learning path
+
+1. Start with `docs/learning-path.md`.
+2. Read the architecture foundations in `docs/architecture/`.
+3. Work through the chapter-aligned modules in sequence.
+4. Run each lab using its README and verify the stated expected output.
+5. Complete a capstone to connect the patterns into a coherent platform.
+
+## Book alignment
+
+The repository follows the book's 25-chapter structure. The mapping is maintained in [docs/book-alignment.md](docs/book-alignment.md). A module may support more than one chapter, and some chapters may share common infrastructure.
+
+## Engineering principles
+
+- **Reproducibility:** pin versions where practical and document environment assumptions.
+- **Correctness:** explain delivery semantics, ordering, retries, deduplication, and failure handling.
+- **Security:** least privilege, secret hygiene, encryption, and safe defaults.
+- **Observability:** expose useful logs, metrics, traces, lag, and processing health.
+- **Responsible AI:** make model use, confidence, data lineage, human review, and action authorization explicit.
+- **No silent side effects:** AI-generated recommendations must not directly trigger high-impact business actions without appropriate policy and authorization controls.
+
+## Event-Driven Agentic Architecture (EDAA)
+
+The book introduces **Event-Driven Agentic Architecture (EDAA)** as a proposed design framework: business events can initiate bounded agent workflows; agents retrieve authorized context and reason within explicit policies; approved outcomes are emitted as new events. EDAA is a framework proposed in the book, not an industry standard.
+
+See [docs/architecture/edaa-reference-architecture.md](docs/architecture/edaa-reference-architecture.md).
+
+## Status
+
+The initial repository foundation is in place. Labs and runnable implementations will be added incrementally. Each completed lab will include setup instructions, source code, expected output, and validation notes.
+
+## License
+
+The project license will be stated in `LICENSE` before code contributions are accepted. Until then, all rights are reserved by the repository owner unless a file explicitly states otherwise.
+
+## Author
+
+**Satya Sekhar Das Mandal**
