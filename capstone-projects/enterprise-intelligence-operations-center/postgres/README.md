@@ -69,3 +69,8 @@ The outbox rows are committed in the same PostgreSQL transaction as approval/act
 - Approval freshness/revocation, tenant policy, policy version, and signature provenance must be enforced by a production identity/policy service before execution.
 - The migration creates relational tables; LangGraph's `PostgresSaver.setup()` creates its own checkpoint tables. Keep the two migration lifecycles coordinated.
 - PostgreSQL integration tests are skipped unless `TEST_POSTGRES_DSN` is set to a disposable database. They have not been run in this repository environment.
+
+
+## Phase 25 migration ordering
+
+The unified Compose lab applies `migrations/000_demo_orders.sql` first to create and seed the synthetic action-gateway fixture, then applies migrations 001–003. The LangGraph `PostgresSaver.setup()` lifecycle remains initialized by the runtime. Never apply the demo fixture migration to a production business schema.
