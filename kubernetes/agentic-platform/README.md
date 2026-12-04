@@ -17,7 +17,7 @@ This directory provides Kubernetes-oriented deployment patterns for the Event St
 - operations-deployment.yaml — example internal workload and Service.
 - network-policy.yaml — default-deny plus DNS egress; add reviewed dependency rules for the target CNI.
 - pod-disruption-budget.yaml and hpa.yaml — availability and scaling examples.
-- observability/ — OpenTelemetry Collector and example Prometheus alerts.
+- observability/ — OpenTelemetry Collector, Prometheus scrape/alert configuration, Grafana dashboard, and Phase 17 guide.
 
 ## Apply order
 1. Customize all manifests and use immutable image digests.
@@ -46,3 +46,8 @@ kubectl apply -f hpa.yaml
 - Model versioning, prompt governance, evaluation gates, fallbacks, and inference budgets.
 
 The manifests use placeholder images and example settings. Kafka and PostgreSQL are intentionally external dependencies; stateful production services need their own HA and recovery design. The sample default-deny network policy blocks unspecified traffic until dependency-specific egress rules are added. Kubernetes deployment alone does not establish production readiness.
+
+
+## Phase 17 observability
+
+See [observability/README.md](observability/README.md) for runtime instrumentation, Prometheus scrape configuration, alert rules, Grafana dashboard, and failure-injection exercises. The sample runtime exposes application metrics on port 9464 and can export OTLP traces. Add a Kafka exporter or managed Kafka metrics integration for consumer lag; the application metrics endpoint does not calculate broker offsets or group lag.
