@@ -521,3 +521,8 @@ See [resilience lab](resilience/README.md) for retry/circuit breaker/bulkhead/ra
 ## 21. Phase 20 — Enterprise security and AI governance
 
 The repository-level [security guide](../../../security/README.md) provides Kafka TLS/SASL/ACL templates, PostgreSQL service-role examples, MCP/agent trust-boundary guidance, data-protection controls and a security validation checklist. Review the SQL grants against the exact runtime and LangGraph checkpointer schema; they are a starting subset, not a drop-in migration. Keep the demo MCP server read-only and synthetic. Model output and event content must never establish identity or authorization.
+
+
+## Phase 21 — Data governance and privacy
+
+See [governance/README.md](../../../governance/README.md) for classification, event contract, lineage, retention, privacy helpers and rights workflow. Migration [003_governance_privacy.sql](postgres/migrations/003_governance_privacy.sql) adds governed-asset metadata and privacy request/task/audit tables. It records workflow state; it does not automatically discover or erase personal data in connected systems. Apply only after migration review and least-privilege grants.
